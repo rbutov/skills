@@ -18,7 +18,7 @@ class InstallTests(unittest.TestCase):
         self.cwd = Path(temp.name)
         self.home = self.cwd / "New PC"
         self.skills = self.home / ".agents" / "skills"
-        self.backups = self.home / ".agents" / "work-setup-backups"
+        self.backups = self.home / ".agents" / "skill-backups"
         self.research = self.skills / "research-team"
         self.feature = self.skills / "feature-team"
 

@@ -1,14 +1,21 @@
-# Work setup
+# Team skills
 
 Install two personal skills for Codex-led T3 Code threads. The installer copies the skill prompts and picker metadata into `~/.agents/skills/`. It runs offline with Python 3.9+ and needs no packages or administrator access.
 
-## Set up a new computer
+| Skill | Use it when | Result |
+| --- | --- | --- |
+| [`$research-team`](skills/research-team/SKILL.md) | You need evidence before choosing a direction | Reviewed recommendation and optional handoff |
+| [`$feature-team`](skills/feature-team/SKILL.md) | The scope is clear and implementation is authorized | Integrated change, test evidence and review findings |
+
+For a complete laptop setup, clone [dotfiles](https://github.com/rbutov/dotfiles) beside this checkout and run `python3 setup.py apply --skills ../skills` from **dotfiles**. To install just the team skills, follow the standalone instructions below.
+
+## Standalone install
 
 Clone this private repository with an authenticated GitHub CLI. Run `gh auth login` first if needed. You can also download and extract the repository ZIP and open a terminal in the extracted folder.
 
 ```sh
-gh repo clone rbutov/work-setup
-cd work-setup
+gh repo clone rbutov/skills
+cd skills
 ```
 
 On macOS or Linux run
@@ -69,7 +76,7 @@ python3 install.py --replace
 python3 install.py --check
 ```
 
-Replacement moves each changed skill's **whole previous folder** into the printed `~/.agents/work-setup-backups/<timestamp>-<id>/` directory. Only `SKILL.md` and `agents/openai.yaml` are installed from the repository. To restore, move the corresponding installed folder aside and copy its saved folder back into `~/.agents/skills/`. Leave the other folders untouched.
+Replacement moves each changed skill's **whole previous folder** into the printed `~/.agents/skill-backups/<timestamp>-<id>/` directory. Only `SKILL.md` and `agents/openai.yaml` are installed from the repository. To restore, move the corresponding installed folder aside and copy its saved folder back into `~/.agents/skills/`. Leave the other folders untouched.
 
 ## Maintain the setup
 

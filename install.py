@@ -68,7 +68,7 @@ def plan_install(home):
 
 def apply(home, changes):
     agents = home / ".agents"
-    backups = agents / "work-setup-backups"
+    backups = agents / "skill-backups"
     backup = None
     if any(old is not None for old, _ in changes.values()):
         check_path(backups)
