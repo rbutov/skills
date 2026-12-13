@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+# Support unittest discovery from both the checkout and its parent.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import install
 
 

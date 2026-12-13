@@ -7,14 +7,16 @@ Install two personal skills for Codex-led T3 Code threads. The installer copies 
 | [`$research-team`](skills/research-team/SKILL.md) | You need evidence before choosing a direction | Reviewed recommendation and optional handoff |
 | [`$feature-team`](skills/feature-team/SKILL.md) | The scope is clear and implementation is authorized | Integrated change, test evidence and review findings |
 
-For a complete laptop setup, clone [dotfiles](https://github.com/rbutov/dotfiles) beside this checkout and run `python3 setup.py apply --skills ../skills` from **dotfiles**. To install just the team skills, follow the standalone instructions below.
+For a complete laptop setup, clone [dotfiles](https://github.com/rbutov/dotfiles) beside this checkout and follow the [laptop setup instructions](https://github.com/rbutov/dotfiles#readme). To install just the team skills, follow the standalone instructions below.
 
 ## Standalone install
 
 Clone this private repository with an authenticated GitHub CLI. Run `gh auth login` first if needed. You can also download and extract the repository ZIP and open a terminal in the extracted folder.
 
 ```sh
-gh repo clone rbutov/skills
+mkdir -p "$HOME/code"
+cd "$HOME/code" || exit
+[ -d skills/.git ] || gh repo clone rbutov/skills
 cd skills
 ```
 
@@ -25,7 +27,7 @@ python3 install.py
 python3 install.py --check
 ```
 
-On Windows run in PowerShell
+On Windows, clone once with `gh repo clone rbutov/skills` if needed. In PowerShell, from the skills folder run
 
 ```powershell
 py -3 install.py

@@ -1,8 +1,12 @@
 """Protect the team routing contract and make newly added skills discoverable."""
 
 import json
+from pathlib import Path
+import sys
 import unittest
 
+# Support unittest discovery from both the checkout and its parent.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import install
 
 
