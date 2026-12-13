@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+# Support unittest discovery from both the checkout and its parent.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import install
 
 
@@ -18,7 +20,7 @@ class InstallTests(unittest.TestCase):
         self.cwd = Path(temp.name)
         self.home = self.cwd / "New PC"
         self.skills = self.home / ".agents" / "skills"
-        self.backups = self.home / ".agents" / "work-setup-backups"
+        self.backups = self.home / ".agents" / "skill-backups"
         self.research = self.skills / "research-team"
         self.feature = self.skills / "feature-team"
 
