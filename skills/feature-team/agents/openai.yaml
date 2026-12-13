@@ -1,0 +1,4 @@
+interface:
+  display_name: "Feature Team"
+  short_description: "Build a feature with report-only QA and fresh review"
+  default_prompt: "Use $feature-team to implement this change, verify the acceptance criteria and independently review the integrated result."
