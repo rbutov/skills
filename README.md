@@ -11,25 +11,33 @@ For a complete laptop setup, clone [dotfiles](https://github.com/rbutov/dotfiles
 
 ## Standalone install
 
-Clone this private repository with an authenticated GitHub CLI. Run `gh auth login` first if needed. You can also download and extract the repository ZIP and open a terminal in the extracted folder.
+Both repositories are public. Install with Python 3.9 or newer. No GitHub account, token or GitHub CLI is needed.
+
+**Without Git**, [download the ZIP](https://github.com/rbutov/skills/archive/refs/heads/main.zip), extract it, open a terminal in `skills-main` and skip to the installer commands for your system.
+
+**With Git**, clone once for future updates. If you already have a trusted clone, open its folder and skip cloning.
 
 ```sh
-mkdir -p "$HOME/code"
-cd "$HOME/code" || exit
-[ -d skills/.git ] || gh repo clone rbutov/skills
-cd skills
+mkdir -p "$HOME/code" && cd "$HOME/code" || exit
+[ -d skills/.git ] || git clone https://github.com/rbutov/skills.git || exit
+cd skills || exit
 ```
 
-On macOS or Linux run
+On macOS or Linux, run from the folder containing `install.py`.
 
 ```sh
+python3 install.py --dry-run
 python3 install.py
 python3 install.py --check
 ```
 
-On Windows, clone once with `gh repo clone rbutov/skills` if needed. In PowerShell, from the skills folder run
+On Windows, use PowerShell. Skip the first three lines if you already opened the extracted folder or checkout.
 
 ```powershell
+git clone https://github.com/rbutov/skills.git
+if ($LASTEXITCODE) { throw "Could not clone skills" }
+Set-Location skills
+py -3 install.py --dry-run
 py -3 install.py
 py -3 install.py --check
 ```
@@ -64,10 +72,9 @@ These are personal preferences. Each skill checks T3's available targets and req
 
 ## Update or recover
 
-Edit the copies under `skills/` and commit the intended changes. On another computer, from this repository, run the following commands. Substitute `py -3` for `python3` on Windows.
+For changes to the catalog, edit the copies under `skills/` and open a pull request. To update an installed copy, download a fresh ZIP or run `git pull --ff-only` in a clean checkout on `main`. Preview the new files from that folder. Substitute `py -3` for `python3` on Windows.
 
 ```sh
-git pull --ff-only
 python3 install.py --dry-run
 ```
 
