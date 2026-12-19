@@ -23,9 +23,10 @@ class CatalogTests(unittest.TestCase):
 
     def test_team_targets(self):
         expected = {
-            "gpt-6.3-astra": ("codex", {"reasoningEffort": "xhigh"}),
-            "gpt-6.2-sol": ("codex", {"reasoningEffort": "xhigh"}),
-            "claude-opus-5-5": ("claudeAgent", {"effort": "high"}),
+            "gpt-6.3-astra": ("GPT-6.3 Astra", "Extra High", "codex", {"reasoningEffort": "xhigh"}),
+            "gpt-6.2-sol": ("GPT-6.2 Sol", "Extra High", "codex", {"reasoningEffort": "xhigh"}),
+            "claude-opus-5-5": ("Claude Opus 5.5", "High", "claudeAgent", {"effort": "high"}),
+            "gemini-4-neon": ("Gemini 4 Neon", "High", "antigravity", {"thought_level": "high"}),
         }
         for skill in ("research-team", "feature-team"):
             with self.subTest(skill=skill):
@@ -35,7 +36,7 @@ class CatalogTests(unittest.TestCase):
                     if not row.startswith("|") or "`{" not in row:
                         continue
                     fields = [s.strip(" `") for s in row.strip("|").split("|")]
-                    _, _, provider, model, settings = fields
+                    name, effort, provider, model, settings = fields
                     self.assertNotIn(model, routes)
-                    routes[model] = (provider, json.loads(settings))
+                    routes[model] = (name, effort, provider, json.loads(settings))
                 self.assertEqual(routes, expected)

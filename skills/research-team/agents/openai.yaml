@@ -1,4 +1,4 @@
 interface:
   display_name: "Research Team"
-  short_description: "Investigate a decision and challenge the evidence"
-  default_prompt: "Use $research-team to compare the options, verify the evidence independently and recommend a path without changing the project."
+  short_description: "Compare options and independently check the evidence"
+  default_prompt: "Use $research-team to compare the options, check the key assumption independently and recommend a path without changing the project."
