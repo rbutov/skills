@@ -46,15 +46,17 @@ The check verifies the two installed files per skill against this checkout. It e
 
 ## Start a team
 
-Set up T3 Code, Codex and Claude Code separately. Sign in to both providers and enable delegation in T3 Code where available. Start a fresh **Codex** thread with **GPT-6.3 Astra · Extra High** and type `$` to find the skills. If the picker is stale, restart the client. The installer leaves credentials, model defaults and other skills alone.
+For the full team, connect **Codex**, **Claude Code** and **Antigravity** in T3 Code and enable delegation. Check that Antigravity offers **Gemini 4 Neon** (`gemini-4-neon`). **Orchestrator (Neon)** is a separate target. The installer leaves credentials, model defaults and other skills alone.
 
-**[Research Team](skills/research-team/SKILL.md)** investigates without edits. It checks primary evidence, challenges assumptions and returns a decision with any remaining uncertainty.
+Start a fresh **Codex** thread with **GPT-6.3 Astra · Extra High** and type `$` to find the skills. If the picker is stale, restart the client.
+
+**[Research Team](skills/research-team/SKILL.md)** investigates without edits. Neon checks the key assumption using another source or method. For the example below, it could calculate the largest encoded receipt from sample inputs and compare it with the proposed size limit.
 
 ```text
 $research-team Compare two ways to share an offline receipt. Trace the existing code, check privacy and size limits, and give me a feature handoff. No edits.
 ```
 
-**[Feature Team](skills/feature-team/SKILL.md)** implements the request, verifies behavior and gets independent review of the integrated change. Provide the handoff if you start a new thread.
+**[Feature Team](skills/feature-team/SKILL.md)** turns failure cases into regression tests, verifies behavior and gets independent review. Neon proposes cases before coding, such as a receipt one byte over the limit. Sol checks the integrated change. Include the research handoff if you start a new thread.
 
 ```text
 $feature-team Add offline receipt sharing via QR code. Test a round trip without network access, malformed codes and oversized receipts. Keep changes local.
@@ -66,9 +68,10 @@ $feature-team Add offline receipt sharing via QR code. Test a round trip without
 | --- | --- | --- | --- |
 | GPT-6.3 Astra | Extra High | Lead, verify and synthesize | Lead, backend, contracts, integration and final checks |
 | Claude Opus 5.5 | High | Codebase, architecture and primary sources | Discovery, architecture, UI and fresh backend review |
+| Gemini 4 Neon | High | Independently check the decisive assumption | Design failure and recovery tests before coding |
 | GPT-6.2 Sol | Extra High | Challenge the evidence and review the decision | Report-only QA and fresh UI review |
 
-These are personal preferences. Each skill checks T3's available targets and requests the effort on every delegate call. Availability depends on the current providers and accounts. A skill cannot change the active lead mid-turn. Missing access or unsupported settings must be reported. QA and review are separate sessions. Their read-only instructions are behavioral rules, so use appropriate project permissions.
+These are defaults. Name any provider limits in your request. The lead reports gaps and continues with the available team. It needs your permission to substitute a model or lower the effort. The active lead cannot switch itself mid-turn. QA and review use separate sessions. Their read-only instructions are behavioral rules, so use appropriate project permissions.
 
 ## Update or recover
 
