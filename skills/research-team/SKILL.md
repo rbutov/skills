@@ -1,11 +1,11 @@
 ---
 name: research-team
-description: Investigate a decision, diagnose a failure or compare options in T3 Code with a read-only team. Use for deep research that needs independent evidence and critical review. Skip quick lookups, solo requests and implementation.
+description: Use when the user asks for a research team or multi-model evidence before a decision, diagnosis or comparison in T3 Code, led from a Codex, Claude or Antigravity thread. Skip quick lookups, solo requests and implementation.
 ---
 
 # Research Team
 
-Astra owns the decision. Opus traces the primary evidence, Neon checks the decisive assumption independently, and Sol challenges the recommendation. Stay read-only even if the fix looks obvious.
+GPT, Claude and Gemini share the investigation. Any of them can lead. The lead owns the decision, other models gather and check the evidence, and a model family that did not draft the recommendation reviews it. Stay read-only even if the fix looks obvious.
 
 ## Frame the question
 
@@ -17,33 +17,54 @@ Astra owns the decision. Opus traces the primary evidence, Neon checks the decis
 
 ## Route in T3 Code
 
-Use the models below by default. Honor the user's choice of providers, models and team size.
+The model running this thread is the lead. Read down its column to fill the other seats. The lead does the first seat and any marked "as lead". Every other seat is a separate child, even on the lead's own model. If the thread runs another model from the same provider, keep that column and report the mismatch. Honor the user's choice of providers, models and team size.
+
+| Seat | Codex thread | Claude thread | Antigravity thread |
+| --- | --- | --- | --- |
+| Lead and decision | Astra | Opus | Neon |
+| Primary evidence | Sol | Opus | Opus |
+| Independent evidence | Neon | Neon | Astra |
+| QA | Opus | Sol | Sol |
+| Final review | Opus | Astra | Sol |
 
 | Model | Effort | `target.providerInstanceId` | `target.model` | `target.options` |
 | --- | --- | --- | --- | --- |
 | GPT-6.3 Astra | Extra High | `codex` | `gpt-6.3-astra` | `{"reasoningEffort":"xhigh"}` |
 | GPT-6.2 Sol | Extra High | `codex` | `gpt-6.2-sol` | `{"reasoningEffort":"xhigh"}` |
-| Claude Opus 5.5 | High | `claudeAgent` | `claude-opus-5-5` | `{"effort":"high"}` |
-| Gemini 4 Neon | High | `antigravity` | `gemini-4-neon` | `{"thought_level":"high"}` |
+| Claude Opus 5.6 | High | `claudeAgent` | `claude-opus-5-6` | `{"effort":"high"}` |
+| Gemini 4 Neon | Extra High | `antigravity` | `gemini-4-neon` | `{"thought_level":"xhigh"}` |
 
 1. Verify the lead and effort from runtime information or read-only `t3_thread_configure({})`. Report any mismatch or unknown effort. If the lead violates a provider restriction, stop and explain how to restart. The current turn cannot switch itself.
-2. From Codex, route Opus and Neon through `delegate_task`. For Sol, follow host rules for same-provider work, using native agents when required. Request the model and effort explicitly on either route.
+2. Send every seat on another provider through `delegate_task`. For a seat on the lead's own provider, start a native agent when the host can set that model and effort, otherwise use `delegate_task`. Request both explicitly on either route.
 3. Call `orchestrator_capabilities` once per thread before the first `delegate_task`. Resolve provider instances and confirm settings where exposed. A short catalog may omit models. Recheck only after an error or a user-named provider change.
 4. Give each child a self-contained brief without secrets and forbid further delegation. On every `delegate_task` call, including retries and reviews, set `mode: "async"` and all three target fields. Follow the returned `next` without polling. Use `task_cancel` for superseded T3 work.
-5. Report unavailable tools, models or settings and continue authorized work with the available team. Never substitute a model or lower effort without permission. Distinguish requested settings from confirmed execution.
+5. Spend the lead's plan first. In a Codex or Claude thread, send extra investigation, fixes and reruns to the lead's provider, and use the other providers only for their listed seats. Google is the smallest plan. Give Neon one focused task per run, and when it leads, send extra work to Astra or Opus.
+6. Report unavailable tools, models or settings and continue authorized work with the available team. Never substitute a model or lower effort without permission. If Claude is out of quota, offer `claude-opus-5-5` on `antigravity` with `{"thought_level":"high"}`, which uses Antigravity's separate Claude allowance. Distinguish requested settings from confirmed execution.
+
+### Without T3 tools
+
+In a plain terminal session, the lead does all the writing and runs the other seats as report-only commands. Give review seats to a model family other than the lead's. Save each brief to a temporary file outside the project and include the diff. Those briefs are the only files a read-only run may write. Run commands in the background when the host supports it.
+
+```sh
+codex exec -m gpt-6.3-astra -c 'model_reasoning_effort="xhigh"' -s read-only --ephemeral - < "$BRIEF"
+agy --model gemini-4-neon-xhigh --mode plan --sandbox -p "$(cat "$BRIEF")" < /dev/null
+claude -p --model claude-opus-5-6 --effort high --tools "Read,Grep,Glob" --strict-mcp-config < "$BRIEF"
+```
+
+Use `gpt-6.2-sol` in the first command for Sol. Start Neon's brief with "This is a question, not a change request. Answer in your reply only, using file viewing and search tools." Neon exits 0 with no answer when it requests a shell command, so treat empty output as a missing report. Never add permission allow rules or skip permissions to work around it.
 
 ## Investigate and challenge
 
 Give investigators the original question without each other's conclusions. Run distinct checks in parallel where possible.
 
-1. **Opus · primary evidence.** Send a `research` task to trace the owning code, callers, data flow and tests. For external claims, check primary sources, dates and scope. Require file and line references or direct URLs and the strongest alternative explanation.
-2. **Neon · independent evidence.** Send a `research` task on the assumption most likely to change the decision. Use a different source or method, such as tracing how a caller uses a documented API or recalculating an estimate from raw inputs. Request the observation, source and whether it supports, contradicts or leaves the assumption open. Flag any dependence on the same underlying source.
-3. **Sol · report-only QA.** Send a `test` task looking for counterexamples, missed users, version mismatches and weak assumptions. For each material concern, request evidence, impact and the smallest decisive check. If the decision turns on a single verifiable claim, fold QA into the fresh review after drafting and count it once.
-4. **Astra · verify.** Inspect decisive sources, reproduce calculations and reconcile disagreements. Count repeated reports from one source once. Separate documented behavior, local configuration and observed runtime behavior. Draft the recommendation.
-5. **Sol · independent review.** Start a fresh `review` task with the draft, alternatives and source pointers. Ask which claims fail against the originals and whether they change the decision. Never reuse a prior QA session.
+1. **Primary evidence.** Send a `research` task to trace the owning code, callers, data flow and tests. For external claims, check primary sources, dates and scope. Require file and line references or direct URLs and the strongest alternative explanation.
+2. **Independent evidence.** Send a `research` task on the assumption most likely to change the decision. Use a different source or method, such as tracing how a caller uses a documented API or recalculating an estimate from raw inputs. Request the observation, source and whether it supports, contradicts or leaves the assumption open. Flag any dependence on the same underlying source.
+3. **Report-only QA.** Send a `test` task looking for counterexamples, missed users, version mismatches and weak assumptions. For each material concern, request evidence, impact and the smallest decisive check. If the decision turns on a single verifiable claim, fold QA into the fresh review after drafting and count it once.
+4. **The lead verifies.** Inspect decisive sources, reproduce calculations and reconcile disagreements. Count repeated reports from one source once. Separate documented behavior, local configuration and observed runtime behavior. Draft the recommendation.
+5. **Final review.** Start a fresh `review` task with the draft, alternatives and source pointers. Ask which claims fail against the originals and whether they change the decision. Never reuse an investigator or QA session.
 
 ## Deliver the decision
 
 Verify objections and revise as warranted. Lead with the recommendation and why it wins. Cite material claims inline. Distinguish facts, inference and preferences. Include the strongest objection, actual review coverage and what would settle any uncertainty. A timeout, inaccessible source or missing reviewer leaves a gap.
 
-When implementation follows naturally, end with a copyable `$feature-team` handoff containing scope, exclusions, evidence pointers, affected paths, acceptance checks and risks. Leave execution to a separate request.
+When implementation follows naturally, end with a copyable `feature-team` handoff containing scope, exclusions, evidence pointers, affected paths, acceptance checks and risks. Leave execution to a separate request.
