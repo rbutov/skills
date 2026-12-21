@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Install the selected personal Codex skills with Python 3.9+ and no dependencies."""
+"""Install the personal team skills for Codex, Claude Code and Antigravity with Python 3.9+ and no dependencies."""
 
 import argparse
+from contextlib import ExitStack
 from datetime import datetime
 from pathlib import Path
 import stat
@@ -12,6 +13,12 @@ import tempfile
 SOURCE = Path(__file__).resolve().parent / "skills"
 SKILLS = ("feature-team", "research-team")
 FILES = ("SKILL.md", "agents/openai.yaml")
+# Each app reads its own folder. Only Codex uses the picker metadata.
+TARGETS = {
+    ".agents": FILES,
+    ".claude": FILES[:1],
+    ".gemini/config": FILES[:1],
+}
 
 
 def check_path(path):
@@ -25,7 +32,7 @@ def check_path(path):
         raise ValueError(f"Refusing to follow a link or junction at {path}")
 
 
-def read_skill(root, *, source=False):
+def read_skill(root, names=FILES, *, source=False):
     """Read only the managed files. Preserve extra local files in the backup."""
     check_path(root)
     if not source and not root.exists():
@@ -33,7 +40,7 @@ def read_skill(root, *, source=False):
     if not root.is_dir():
         raise ValueError(f"Expected a skill directory at {root}")
     files = {}
-    for name in FILES:
+    for name in names:
         path = root / name
         check_path(path.parent)
         check_path(path)
@@ -48,60 +55,74 @@ def read_skill(root, *, source=False):
 
 
 def plan_install(home):
-    agents = home / ".agents"
-    base = agents / "skills"
-    check_path(agents)
-    check_path(base)
+    """Map each app folder to its differing skills. Never write."""
     check_path(SOURCE)
     changes = {}
-    for name in SKILLS:
-        target = base / name
-        desired = read_skill(SOURCE / name, source=True)
-        existing = read_skill(target)
-        if existing == desired:
-            print(f"Up to date   {target}")
-            continue
-        print(f"{'Replace' if existing is not None else 'Install':12} {target}")
-        changes[target] = (existing, desired)
+    for app, names in TARGETS.items():
+        root = home / app
+        base = root / "skills"
+        for path in (root.parent, root, base):
+            if path != home:
+                check_path(path)
+        for name in SKILLS:
+            target = base / name
+            desired = read_skill(SOURCE / name, names, source=True)
+            existing = read_skill(target, names)
+            if existing == desired:
+                print(f"Up to date   {target}")
+                continue
+            print(f"{'Replace' if existing is not None else 'Install':12} {target}")
+            changes.setdefault(root, {})[target] = (existing, desired)
     return changes
 
 
-def apply(home, changes):
-    agents = home / ".agents"
-    backups = agents / "skill-backups"
-    backup = None
-    if any(old is not None for old, _ in changes.values()):
-        check_path(backups)
-        backups.mkdir(parents=True, exist_ok=True)
-        prefix = datetime.now().strftime("%Y%m%d-%H%M%S-")
-        backup = Path(tempfile.mkdtemp(prefix=prefix, dir=backups))
-        print(f"Backup       {backup}", flush=True)
+def backup_folder(root, skills):
+    """Keep backups beside the skills they came from, outside the scanned folder."""
+    if all(old is None for old, _ in skills.values()):
+        return None
+    backups = root / "skill-backups"
+    check_path(backups)
+    backups.mkdir(parents=True, exist_ok=True)
+    prefix = datetime.now().strftime("%Y%m%d-%H%M%S-")
+    backup = Path(tempfile.mkdtemp(prefix=prefix, dir=backups))
+    print(f"Backup       {backup}", flush=True)
+    return backup
 
-    (agents / "skills").mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=agents, prefix=".install-") as tmp:
-        stage = Path(tmp)
-        for target, (_, files) in changes.items():
-            folder = stage / target.name
-            for name, data in files.items():
-                path = folder / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(data)
 
-        # Keep prior folders intact. Roll back completed moves in reverse order.
+def apply(changes):
+    """Stage every app first, then swap. Undo all completed swaps if one fails."""
+    with ExitStack() as stages:
+        swaps = []
+        for root, skills in changes.items():
+            backup = backup_folder(root, skills)
+            (root / "skills").mkdir(parents=True, exist_ok=True)
+            stage = Path(stages.enter_context(tempfile.TemporaryDirectory(dir=root, prefix=".install-")))
+            for target, (old, files) in skills.items():
+                staged = stage / target.name
+                for name, data in files.items():
+                    path = staged / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(data)
+                swaps.append((target, old, tuple(files), staged, backup))
+
         moves = []
         try:
-            for target, (old, _) in changes.items():
-                if read_skill(target) != old:
+            for target, old, names, staged, backup in swaps:
+                if read_skill(target, names) != old:
                     raise ValueError(f"Changed during installation: {target}")
                 if old is not None:
-                    saved = target.rename(backup / target.name)
-                    moves.append((saved, target))
-                staged = stage / target.name
-                staged.rename(target)
+                    # Record each move first so an interrupt cannot hide a completed one.
+                    moves.append((backup / target.name, target))
+                    target.rename(backup / target.name)
                 moves.append((target, staged))
+                staged.rename(target)
         except (OSError, ValueError, KeyboardInterrupt):
             for current, original in reversed(moves):
-                current.rename(original)
+                try:
+                    if current.exists() and not original.exists():
+                        current.rename(original)
+                except OSError as error:
+                    print(f"Could not restore {original} from {current}: {error}", file=sys.stderr)
             raise
 
 
@@ -119,10 +140,11 @@ def main():
         return int(bool(changes))
     if args.dry_run or not changes:
         return 0
-    if not args.replace and any(old is not None for old, _ in changes.values()):
+    if not args.replace and any(old is not None for skills in changes.values() for old, _ in skills.values()):
         raise ValueError("Local skills differ. No changes made. Review them before using --replace.")
-    apply(home, changes)
-    print(f"Installed {len(changes)} skill(s). Open a fresh Codex or T3 Code thread.")
+    apply(changes)
+    count = sum(map(len, changes.values()))
+    print(f"Installed {count} skill folder(s). Open a fresh thread in T3 Code.")
     return 0
 
 

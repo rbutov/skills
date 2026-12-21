@@ -1,11 +1,19 @@
 # Team skills
 
-Install two personal skills for Codex-led T3 Code threads. The installer copies the skill prompts and picker metadata into `~/.agents/skills/`. It runs offline with Python 3.9+ and needs no packages or administrator access.
+Two personal skills that put GPT, Claude and Gemini on one team in T3 Code. Start from a **Codex**, **Claude** or **Antigravity** thread. That model leads and T3 delegates the other seats, so a full run draws on all three subscriptions.
+
+The installer copies the skills to the folder each app reads. It runs offline with Python 3.9+ and needs no packages or administrator access.
+
+| App | Folder |
+| --- | --- |
+| Codex | `~/.agents/skills/` |
+| Claude Code | `~/.claude/skills/` |
+| Antigravity | `~/.gemini/config/skills/` |
 
 | Skill | Use it when | Result |
 | --- | --- | --- |
-| [`$research-team`](skills/research-team/SKILL.md) | You need evidence before choosing a direction | Reviewed recommendation and optional handoff |
-| [`$feature-team`](skills/feature-team/SKILL.md) | The scope is clear and implementation is authorized | Integrated change, test evidence and review findings |
+| [`research-team`](skills/research-team/SKILL.md) | You need evidence before choosing a direction | Reviewed recommendation and optional handoff |
+| [`feature-team`](skills/feature-team/SKILL.md) | The scope is clear and implementation is authorized | Integrated change, test evidence and review findings |
 
 For a complete laptop setup, clone [dotfiles](https://github.com/rbutov/dotfiles) beside this checkout and follow the [laptop setup instructions](https://github.com/rbutov/dotfiles#readme). To install just the team skills, follow the standalone instructions below.
 
@@ -42,36 +50,62 @@ py -3 install.py
 py -3 install.py --check
 ```
 
-The check verifies the two installed files per skill against this checkout. It exits with code 1 if they are missing or different. Rerunning the installer leaves matching files alone.
+The check compares every installed copy with this checkout. It exits with code 1 if they are missing or different. Rerunning the installer leaves matching files alone.
 
 ## Start a team
 
-For the full team, connect **Codex**, **Claude Code** and **Antigravity** in T3 Code and enable delegation. Check that Antigravity offers **Gemini 4 Neon** (`gemini-4-neon`). **Orchestrator (Neon)** is a separate target. The installer leaves credentials, model defaults and other skills alone.
+Connect **Codex**, **Claude Code** and **Antigravity** in T3 Code and enable delegation. Check that Antigravity offers **Gemini 4 Neon** (`gemini-4-neon`). **Orchestrator (Neon)** is a separate target. The installer leaves credentials, model defaults and other skills alone.
 
-Start a fresh **Codex** thread with **GPT-6.3 Astra · Extra High** and type `$` to find the skills. If the picker is stale, restart the client.
+Open a fresh thread with one of these leads and type `$` in the composer to pick the skill. It works the same with every lead. If the picker is stale, restart the client.
 
-**[Research Team](skills/research-team/SKILL.md)** investigates without edits. Neon checks the key assumption using another source or method. For the example below, it could calculate the largest encoded receipt from sample inputs and compare it with the proposed size limit.
+| Lead | Choose it for |
+| --- | --- |
+| **GPT-6.3 Astra · Extra High** | The default. Backend-heavy work, contracts and long integration |
+| **Claude Opus 5.6 · High** | UI-heavy work, or when the GPT plan is running low |
+| **Gemini 4 Neon · Extra High** | Short coordination runs. It delegates all code, but leading uses the smallest plan fastest |
+
+**[Research Team](skills/research-team/SKILL.md)** investigates without edits. One seat checks the key assumption using another source or method. For the example below, it could calculate the largest encoded receipt from sample inputs and compare it with the proposed size limit.
 
 ```text
 $research-team Compare two ways to share an offline receipt. Trace the existing code, check privacy and size limits, and give me a feature handoff. No edits.
 ```
 
-**[Feature Team](skills/feature-team/SKILL.md)** turns failure cases into regression tests, verifies behavior and gets independent review. Neon proposes cases before coding, such as a receipt one byte over the limit. Sol checks the integrated change. Include the research handoff if you start a new thread.
+**[Feature Team](skills/feature-team/SKILL.md)** turns failure cases into regression tests, verifies behavior and gets independent review. Include the research handoff if you start a new thread.
 
 ```text
 $feature-team Add offline receipt sharing via QR code. Test a round trip without network access, malformed codes and oversized receipts. Keep changes local.
 ```
 
-### Personal model choices
+### Who does what
 
-| Model | Effort | Research | Feature development |
+| Feature seat | Codex thread | Claude thread | Antigravity thread |
 | --- | --- | --- | --- |
-| GPT-6.3 Astra | Extra High | Lead, verify and synthesize | Lead, backend, contracts, integration and final checks |
-| Claude Opus 5.5 | High | Codebase, architecture and primary sources | Discovery, architecture, UI and fresh backend review |
-| Gemini 4 Neon | High | Independently check the decisive assumption | Design failure and recovery tests before coding |
-| GPT-6.2 Sol | Extra High | Challenge the evidence and review the decision | Report-only QA and fresh UI review |
+| Lead and integration | Astra | Opus | Neon |
+| Discovery and architecture | Sol | Opus | Opus |
+| Failure cases | Neon | Neon | Sol |
+| Backend and logic | Astra | Opus | Astra |
+| UI | Opus | Opus | Opus |
+| QA | Sol | Sol | Sol |
+| Backend review | Opus | Astra | Opus |
+| UI review | Sol | Sol | Sol |
 
-These are defaults. Name any provider limits in your request. The lead reports gaps and continues with the available team. It needs your permission to substitute a model or lower the effort. The active lead cannot switch itself mid-turn. QA and review use separate sessions. Their read-only instructions are behavioral rules, so use appropriate project permissions.
+| Research seat | Codex thread | Claude thread | Antigravity thread |
+| --- | --- | --- | --- |
+| Lead and decision | Astra | Opus | Neon |
+| Primary evidence | Sol | Opus | Opus |
+| Independent evidence | Neon | Neon | Astra |
+| QA | Opus | Sol | Sol |
+| Final review | Opus | Astra | Sol |
+
+The lead's plan does the most work. A Codex thread keeps the lead, discovery and backend on GPT. A Claude thread keeps discovery and all code on Claude. Extra investigation, fixes and reruns also go to the lead's provider. An Antigravity thread splits the heavy work between GPT and Claude to protect the smaller Google plan.
+
+A model from another family always reviews the author's work. Neon gets one focused task per run unless it leads. Defaults are Astra, Sol and Neon at Extra High and Opus at High.
+
+Name any provider limits in your request. The lead reports gaps and continues with the available team. It needs your permission to substitute a model or lower the effort. If Claude runs out, it can offer Opus 5.5 through Antigravity. The active lead cannot switch itself mid-turn. QA and review use separate sessions. Their read-only instructions are behavioral rules, so use appropriate project permissions.
+
+### Outside T3 Code
+
+In a plain terminal session, start with `$feature-team` in Codex or `/feature-team` in Claude Code. The lead writes all the code and calls the other models through the signed-in `codex`, `agy` and `claude` commands. These seats only report. T3 Code is the better setup because it shows each child, supports isolated authors and wakes the lead when work finishes.
 
 ## Update or recover
 
@@ -81,17 +115,18 @@ For changes to the catalog, edit the copies under `skills/` and open a pull requ
 python3 install.py --dry-run
 ```
 
-If a managed file differs, a normal install stops before changing either skill. After reviewing the differences, run
+If a managed file differs, a normal install stops before changing anything. After reviewing the differences, run
 
 ```sh
 python3 install.py --replace
 python3 install.py --check
 ```
 
-Replacement moves each changed skill's **whole previous folder** into the printed `~/.agents/skill-backups/<timestamp>-<id>/` directory. Only `SKILL.md` and `agents/openai.yaml` are installed from the repository. To restore, move the corresponding installed folder aside and copy its saved folder back into `~/.agents/skills/`. Leave the other folders untouched.
+Replacement moves each changed skill's **whole previous folder** into a printed `skill-backups/<timestamp>-<id>/` directory beside that app's `skills/` folder. Only `SKILL.md` is installed, plus `agents/openai.yaml` for Codex. To restore, move the installed folder aside and copy its saved folder back into the same `skills/` folder. Leave the other folders untouched.
 
 ## Maintain the setup
 
 - Add a skill with the same two files under `skills/<name>/` and register its name in `SKILLS` in [install.py](install.py). Update the expected list in the tests.
+- Change a model or seat in both skills, this README and the tests. The tests reject a skill whose reviewer shares the author's model family or whose routing differs from the other skill.
 - Keep account settings, credentials and machine-specific paths outside the repository.
 - Run `python3 -m unittest discover -s tests -v` to exercise installation and recovery in disposable homes. Use `python3 install.py --home "./test home" --dry-run` to preview another destination.
