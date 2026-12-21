@@ -91,6 +91,16 @@ class CatalogTests(unittest.TestCase):
             for seat in next(iter(table.values())):
                 self.assertIn("| " + " | ".join([seat, *(cast[seat] for cast in table.values())]) + " |", rows)
 
+    def test_readme_shows_the_same_models(self):
+        readme = (install.SOURCE.parent / "README.md").read_text(encoding="utf-8")
+        table = re.search(r"^\| Name \| Model \|.*?(?=\n\n)", readme, re.M | re.S).group()
+        self.assertEqual(table.splitlines()[0], "| Name | Model | Thinking level | Model ID |")
+        for skill in install.SKILLS:
+            models = re.findall(r"^\| ([^|]+) \| ([^|]+) \| `[^`]+` \| (`[^`]+`) \| `\{", skill_text(skill), re.M)
+            expected = [f"| {next(n for n in FAMILY if n in model)} | {model} | {effort} | {model_id} |"
+                        for model, effort, model_id in models]
+            self.assertEqual(table.splitlines()[2:], expected)
+
     def test_shared_routing_stays_identical(self):
         def routing(name):
             section = skill_text(name).split("## Route in T3 Code", 1)[1].split("\n## ", 1)[0]

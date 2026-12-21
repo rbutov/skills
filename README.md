@@ -15,11 +15,11 @@ The installer copies the skills to the folder each app reads. It runs offline wi
 | [`research-team`](skills/research-team/SKILL.md) | You need evidence before choosing a direction | Reviewed recommendation and optional handoff |
 | [`feature-team`](skills/feature-team/SKILL.md) | The scope is clear and implementation is authorized | Integrated change, test evidence and review findings |
 
-For a complete laptop setup, clone [dotfiles](https://github.com/rbutov/dotfiles) beside this checkout and follow the [laptop setup instructions](https://github.com/rbutov/dotfiles#readme). To install just the team skills, follow the standalone instructions below.
+To install just these skills, follow the steps below. For a complete laptop setup, use [dotfiles](https://github.com/rbutov/dotfiles#readme). Its personal profile can run this installer for you.
 
 ## Standalone install
 
-Both repositories are public. Install with Python 3.9 or newer. No GitHub account, token or GitHub CLI is needed.
+You need Python 3.9 or newer. This repository is public, so no GitHub account, token or GitHub CLI is needed.
 
 **Without Git**, [download the ZIP](https://github.com/rbutov/skills/archive/refs/heads/main.zip), extract it, open a terminal in `skills-main` and skip to the installer commands for your system.
 
@@ -50,7 +50,16 @@ py -3 install.py
 py -3 install.py --check
 ```
 
-The check compares every installed copy with this checkout. It exits with code 1 if they are missing or different. Rerunning the installer leaves matching files alone.
+The installer lists each skill folder as `Up to date`, `Missing` or `Different`.
+
+| Command | What it does |
+| --- | --- |
+| `install.py --dry-run` | Previews the changes and writes nothing |
+| `install.py` | Adds missing skills. Stops before writing anything if an installed copy differs |
+| `install.py --check` | Compares every installed copy with this checkout. Exits with code 1 if any are missing or different |
+| `install.py --replace` | Backs up copies that differ, then installs this version. See [Update or recover](#update-or-recover) |
+
+If an install fails or you press Ctrl-C while folders are being swapped, the installer tries to put the previous copies back. It names any folder it could not restore, and that copy stays in the backup.
 
 ## Start a team
 
@@ -78,6 +87,15 @@ $feature-team Add offline receipt sharing via QR code. Test a round trip without
 
 ### Who does what
 
+The seat tables use short names. Each name means this model at this thinking level.
+
+| Name | Model | Thinking level | Model ID |
+| --- | --- | --- | --- |
+| Astra | GPT-6.3 Astra | Extra High | `gpt-6.3-astra` |
+| Sol | GPT-6.2 Sol | Extra High | `gpt-6.2-sol` |
+| Opus | Claude Opus 5.6 | High | `claude-opus-5-6` |
+| Neon | Gemini 4 Neon | Extra High | `gemini-4-neon` |
+
 | Feature seat | Codex thread | Claude thread | Antigravity thread |
 | --- | --- | --- | --- |
 | Lead and integration | Astra | Opus | Neon |
@@ -99,9 +117,9 @@ $feature-team Add offline receipt sharing via QR code. Test a round trip without
 
 The lead's plan does the most work. A Codex thread keeps the lead, discovery and backend on GPT. A Claude thread keeps discovery and all code on Claude. Extra investigation, fixes and reruns also go to the lead's provider. An Antigravity thread splits the heavy work between GPT and Claude to protect the smaller Google plan.
 
-A model from another family always reviews the author's work. Neon gets one focused task per run unless it leads. Defaults are Astra, Sol and Neon at Extra High and Opus at High.
+A model from another family always reviews the author's work. Neon gets one focused task per run unless it leads.
 
-Name any provider limits in your request. The lead reports gaps and continues with the available team. It needs your permission to substitute a model or lower the effort. If Claude runs out, it can offer Opus 5.5 through Antigravity. The active lead cannot switch itself mid-turn. QA and review use separate sessions. Their read-only instructions are behavioral rules, so use appropriate project permissions.
+Name any provider limits in your request. The lead reports gaps and continues with the available team. It needs your permission to substitute a model or lower the thinking level. If Claude runs out, it can offer Claude Opus 5.5 at High through Antigravity. The active lead cannot switch itself mid-turn. QA and review use separate sessions. Their read-only instructions are behavioral rules, so use appropriate project permissions.
 
 ### Outside T3 Code
 
@@ -115,7 +133,7 @@ For changes to the catalog, edit the copies under `skills/` and open a pull requ
 python3 install.py --dry-run
 ```
 
-If a managed file differs, a normal install stops before changing anything. After reviewing the differences, run
+After reviewing any folder marked `Different`, run
 
 ```sh
 python3 install.py --replace

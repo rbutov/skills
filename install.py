@@ -71,7 +71,7 @@ def plan_install(home):
             if existing == desired:
                 print(f"Up to date   {target}")
                 continue
-            print(f"{'Replace' if existing is not None else 'Install':12} {target}")
+            print(f"{'Different' if existing is not None else 'Missing':12} {target}")
             changes.setdefault(root, {})[target] = (existing, desired)
     return changes
 
@@ -136,14 +136,21 @@ def main():
     args = parser.parse_args()
     home = args.home.expanduser().absolute()
     changes = plan_install(home)
-    if args.check:
-        return int(bool(changes))
-    if args.dry_run or not changes:
+    count = sum(map(len, changes.values()))
+    differs = any(old is not None for skills in changes.values() for old, _ in skills.values())
+    if not changes:
+        print("All skill folders match this checkout.")
         return 0
-    if not args.replace and any(old is not None for skills in changes.values() for old, _ in skills.values()):
+    if args.check:
+        print(f"{count} skill folder(s) missing or different.")
+        return 1
+    if args.dry_run:
+        hint = " Review the different folders, then use --replace to back them up and update." if differs else ""
+        print(f"Dry run. Nothing written. {count} skill folder(s) to install or update.{hint}")
+        return 0
+    if differs and not args.replace:
         raise ValueError("Local skills differ. No changes made. Review them before using --replace.")
     apply(changes)
-    count = sum(map(len, changes.values()))
     print(f"Installed {count} skill folder(s). Open a fresh thread in T3 Code.")
     return 0
 
@@ -153,3 +160,6 @@ if __name__ == "__main__":
         sys.exit(main())
     except (OSError, ValueError) as error:
         sys.exit(f"Install failed: {error}")
+    except KeyboardInterrupt:
+        print("Install cancelled. Run with --check to see the current state.", file=sys.stderr)
+        sys.exit(130)

@@ -1,6 +1,7 @@
 """Exercise the installer using disposable home directories and a local checkout."""
 
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
@@ -33,8 +34,8 @@ class InstallTests(unittest.TestCase):
         return result.stdout + result.stderr
 
     def test_preview_and_check_never_write(self):
-        self.run_script("--dry-run")
-        self.run_script("--check", status=1)
+        self.assertIn("Nothing written. 6 skill folder(s)", self.run_script("--dry-run"))
+        self.assertIn("6 skill folder(s) missing or different", self.run_script("--check", status=1))
         self.assertFalse(self.home.exists())
 
     def test_fresh_install_and_rerun_from_unrelated_directory(self):
@@ -47,9 +48,8 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual(found, set(names))
                 for name in names:
                     self.assertEqual((skills / skill / name).read_bytes(), (install.SOURCE / skill / name).read_bytes())
-        self.run_script("--check")
-        self.run_script()
-        self.run_script("--replace")
+        for args in (["--check"], ["--dry-run"], [], ["--replace"]):
+            self.assertIn("All skill folders match", self.run_script(*args))
         self.assertFalse(self.backups.exists())
 
     def test_conflict_blocks_both_then_replace_preserves_original(self):
@@ -60,6 +60,7 @@ class InstallTests(unittest.TestCase):
         other.mkdir()
         (other / "keep").touch()
         self.run_script("--check", status=1)
+        self.assertIn("--replace", self.run_script("--dry-run"))
         self.assertIn("--replace", self.run_script(status=1))
         self.assertFalse(self.feature.exists())
         self.assertFalse(self.backups.exists())
@@ -170,6 +171,16 @@ class InstallTests(unittest.TestCase):
                     install.apply(changes)
                 for skill in installed:
                     self.assertEqual((skill / "SKILL.md").read_bytes(), b"previous")
+
+    def test_interrupt_exits_without_a_traceback(self):
+        argv = [install.__file__, "--home", str(self.home)]
+        with mock.patch.object(sys, "argv", argv), mock.patch.object(Path, "lstat", side_effect=KeyboardInterrupt), \
+                mock.patch("sys.stderr") as stderr, self.assertRaises(SystemExit) as stopped:
+            runpy.run_path(install.__file__, run_name="__main__")
+        self.assertEqual(stopped.exception.code, 130)
+        output = "".join(call.args[0] for call in stderr.write.call_args_list)
+        self.assertIn("Install cancelled", output)
+        self.assertNotIn("Traceback", output)
 
     def test_one_failed_undo_does_not_strand_the_other_apps(self):
         installed, changes = self.customized_install()
