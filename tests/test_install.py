@@ -178,7 +178,9 @@ class InstallTests(unittest.TestCase):
                 mock.patch("sys.stderr") as stderr, self.assertRaises(SystemExit) as stopped:
             runpy.run_path(install.__file__, run_name="__main__")
         self.assertEqual(stopped.exception.code, 130)
-        self.assertIn("Install cancelled", "".join(call.args[0] for call in stderr.write.call_args_list))
+        output = "".join(call.args[0] for call in stderr.write.call_args_list)
+        self.assertIn("Install cancelled", output)
+        self.assertNotIn("Traceback", output)
 
     def test_one_failed_undo_does_not_strand_the_other_apps(self):
         installed, changes = self.customized_install()

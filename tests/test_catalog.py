@@ -94,6 +94,7 @@ class CatalogTests(unittest.TestCase):
     def test_readme_shows_the_same_models(self):
         readme = (install.SOURCE.parent / "README.md").read_text(encoding="utf-8")
         table = re.search(r"^\| Name \| Model \|.*?(?=\n\n)", readme, re.M | re.S).group()
+        self.assertEqual(table.splitlines()[0], "| Name | Model | Thinking level | Model ID |")
         for skill in install.SKILLS:
             models = re.findall(r"^\| ([^|]+) \| ([^|]+) \| `[^`]+` \| (`[^`]+`) \| `\{", skill_text(skill), re.M)
             expected = [f"| {next(n for n in FAMILY if n in model)} | {model} | {effort} | {model_id} |"

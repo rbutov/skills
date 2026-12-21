@@ -59,7 +59,7 @@ The installer lists each skill folder as `Up to date`, `Missing` or `Different`.
 | `install.py --check` | Compares every installed copy with this checkout. Exits with code 1 if any are missing or different |
 | `install.py --replace` | Backs up copies that differ, then installs this version. See [Update or recover](#update-or-recover) |
 
-If an install fails or you press Ctrl-C while folders are being swapped, the installer puts the previous copies back.
+If an install fails or you press Ctrl-C while folders are being swapped, the installer tries to put the previous copies back. It names any folder it could not restore, and that copy stays in the backup.
 
 ## Start a team
 
