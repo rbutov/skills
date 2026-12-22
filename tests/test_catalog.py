@@ -2,6 +2,7 @@
 
 import json
 import re
+import shlex
 from pathlib import Path
 import sys
 import unittest
@@ -39,7 +40,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_team_targets(self):
         expected = {
-            "gpt-6.3-astra": ("GPT-6.3 Astra", "Extra High", "codex", {"reasoningEffort": "xhigh"}),
+            "gpt-6.3-astra": ("GPT-6.3 Astra", "High", "codex", {"reasoningEffort": "high"}),
             "gpt-6.2-sol": ("GPT-6.2 Sol", "Extra High", "codex", {"reasoningEffort": "xhigh"}),
             "claude-opus-5-6": ("Claude Opus 5.6", "High", "claudeAgent", {"effort": "high"}),
             "gemini-4-neon": ("Gemini 4 Neon", "Extra High", "antigravity", {"thought_level": "xhigh"}),
@@ -56,6 +57,14 @@ class CatalogTests(unittest.TestCase):
                     self.assertNotIn(model, routes)
                     routes[model] = (name, effort, provider, json.loads(settings))
                 self.assertEqual(routes, expected)
+
+                # Each Codex seat needs its own model and effort outside T3.
+                commands = [shlex.split(line) for line in text.splitlines() if line.startswith("codex exec ")]
+                actual = [(args[args.index("-m") + 1], args[args.index("-c") + 1]) for args in commands]
+                self.assertCountEqual(actual, [
+                    (model, f'model_reasoning_effort="{options["reasoningEffort"]}"')
+                    for model, (_, _, provider, options) in routes.items() if provider == "codex"
+                ])
 
     def test_every_provider_can_lead_with_independent_review(self):
         leads = {"Codex thread": "Astra", "Claude thread": "Opus", "Antigravity thread": "Neon"}
@@ -100,6 +109,10 @@ class CatalogTests(unittest.TestCase):
             expected = [f"| {next(n for n in FAMILY if n in model)} | {model} | {effort} | {model_id} |"
                         for model, effort, model_id in models]
             self.assertEqual(table.splitlines()[2:], expected)
+            leads = {next(iter(cast.values())) for cast in seats(skill).values()}
+            for model, effort, _ in models:
+                if any(lead in model for lead in leads):
+                    self.assertIn(f"| **{model} · {effort}** |", readme)
 
     def test_shared_routing_stays_identical(self):
         def routing(name):
