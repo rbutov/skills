@@ -65,11 +65,11 @@ If an install fails or you press Ctrl-C while folders are being swapped, the ins
 
 Connect **Codex**, **Claude Code** and **Antigravity** in T3 Code and enable delegation. Check that Antigravity offers **Gemini 4 Neon** (`gemini-4-neon`). **Orchestrator (Neon)** is a separate target. The installer leaves credentials, model defaults and other skills alone.
 
-Open a fresh thread with one of these leads and type `$` in the composer to pick the skill. It works the same with every lead. If the picker is stale, restart the client.
+Choose the lead model and thinking level below when you open a thread. Type `$` in the composer to pick a skill. If the picker is stale, restart the client.
 
 | Lead | Choose it for |
 | --- | --- |
-| **GPT-6.3 Astra · Extra High** | The default. Backend-heavy work, contracts and long integration |
+| **GPT-6.3 Astra · High** | The default. Backend-heavy work, contracts and long integration |
 | **Claude Opus 5.6 · High** | UI-heavy work, or when the GPT plan is running low |
 | **Gemini 4 Neon · Extra High** | Short coordination runs. It delegates all code, but leading uses the smallest plan fastest |
 
@@ -87,11 +87,11 @@ $feature-team Add offline receipt sharing via QR code. Test a round trip without
 
 ### Who does what
 
-The seat tables use short names. Each name means this model at this thinking level.
+Each seat uses the model and thinking level listed here. For Codex seats, use **High** for Astra and **Extra High** for Sol.
 
 | Name | Model | Thinking level | Model ID |
 | --- | --- | --- | --- |
-| Astra | GPT-6.3 Astra | Extra High | `gpt-6.3-astra` |
+| Astra | GPT-6.3 Astra | High | `gpt-6.3-astra` |
 | Sol | GPT-6.2 Sol | Extra High | `gpt-6.2-sol` |
 | Opus | Claude Opus 5.6 | High | `claude-opus-5-6` |
 | Neon | Gemini 4 Neon | Extra High | `gemini-4-neon` |

@@ -15,7 +15,7 @@ Turn the request into observable acceptance checks and exclusions. Identify affe
 
 ## Route in T3 Code
 
-The model running this thread is the lead. Read down its column to fill the other seats. The lead does the first seat and any marked "as lead". Every other seat is a separate child, even on the lead's own model. If the thread runs another model from the same provider, keep that column and report the mismatch. Honor the user's choice of providers, models and team size.
+The current thread leads. Use its provider's column even if the active model differs from the listed lead. The lead handles the first row and any seat marked "as lead". Start a separate child for each remaining seat, even on the same model. Honor the user's choice of providers, models, effort and team size.
 
 | Seat | Codex thread | Claude thread | Antigravity thread |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ The model running this thread is the lead. Read down its column to fill the othe
 
 | Model | Effort | `target.providerInstanceId` | `target.model` | `target.options` |
 | --- | --- | --- | --- | --- |
-| GPT-6.3 Astra | Extra High | `codex` | `gpt-6.3-astra` | `{"reasoningEffort":"xhigh"}` |
+| GPT-6.3 Astra | High | `codex` | `gpt-6.3-astra` | `{"reasoningEffort":"high"}` |
 | GPT-6.2 Sol | Extra High | `codex` | `gpt-6.2-sol` | `{"reasoningEffort":"xhigh"}` |
 | Claude Opus 5.6 | High | `claudeAgent` | `claude-opus-5-6` | `{"effort":"high"}` |
 | Gemini 4 Neon | Extra High | `antigravity` | `gemini-4-neon` | `{"thought_level":"xhigh"}` |
@@ -44,15 +44,16 @@ The model running this thread is the lead. Read down its column to fill the othe
 
 ### Without T3 tools
 
-In a plain terminal session, the lead does all the writing and runs the other seats as report-only commands. Give review seats to a model family other than the lead's. Save each brief to a temporary file outside the project and include the diff. Those briefs are the only files a read-only run may write. Run commands in the background when the host supports it.
+In a plain terminal session, the lead does all the writing and runs the other seats as report-only commands. Give review seats to a model family other than the lead's. Save each brief to a temporary file outside the project and include the diff. Those briefs are the only files a read-only run may write. Run only the command for the assigned seat, in the background when supported.
 
 ```sh
-codex exec -m gpt-6.3-astra -c 'model_reasoning_effort="xhigh"' -s read-only --ephemeral - < "$BRIEF"
+codex exec -m gpt-6.3-astra -c 'model_reasoning_effort="high"' -s read-only --ephemeral - < "$BRIEF"
+codex exec -m gpt-6.2-sol -c 'model_reasoning_effort="xhigh"' -s read-only --ephemeral - < "$BRIEF"
 agy --model gemini-4-neon-xhigh --mode plan --sandbox -p "$(cat "$BRIEF")" < /dev/null
 claude -p --model claude-opus-5-6 --effort high --tools "Read,Grep,Glob" --strict-mcp-config < "$BRIEF"
 ```
 
-Use `gpt-6.2-sol` in the first command for Sol. Start Neon's brief with "This is a question, not a change request. Answer in your reply only, using file viewing and search tools." Neon exits 0 with no answer when it requests a shell command, so treat empty output as a missing report. Never add permission allow rules or skip permissions to work around it.
+Start Neon's brief with "This is a question, not a change request. Answer in your reply only, using file viewing and search tools." Neon exits 0 with no answer when it requests a shell command, so treat empty output as a missing report. Never add permission allow rules or skip permissions to work around it.
 
 ## Assign the work
 
