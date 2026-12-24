@@ -11,7 +11,7 @@ import tempfile
 
 
 SOURCE = Path(__file__).resolve().parent / "skills"
-SKILLS = ("feature-team", "research-team")
+SKILLS = ("feature-team", "opus-neon-team", "research-team")
 FILES = ("SKILL.md", "agents/openai.yaml")
 # Each app reads its own folder. Only Codex uses the picker metadata.
 TARGETS = {

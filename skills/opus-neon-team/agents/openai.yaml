@@ -1,0 +1,4 @@
+interface:
+  display_name: "Opus + Neon Team"
+  short_description: "Opus does the work, Neon challenges it twice"
+  default_prompt: "Use $opus-neon-team to deliver this change with Claude Opus doing the work and Gemini Neon checking failure cases and the final diff."
