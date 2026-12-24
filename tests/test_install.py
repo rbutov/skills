@@ -34,15 +34,15 @@ class InstallTests(unittest.TestCase):
         return result.stdout + result.stderr
 
     def test_preview_and_check_never_write(self):
-        self.assertIn("Nothing written. 6 skill folder(s)", self.run_script("--dry-run"))
-        self.assertIn("6 skill folder(s) missing or different", self.run_script("--check", status=1))
+        self.assertIn("Nothing written. 9 skill folder(s)", self.run_script("--dry-run"))
+        self.assertIn("9 skill folder(s) missing or different", self.run_script("--check", status=1))
         self.assertFalse(self.home.exists())
 
     def test_fresh_install_and_rerun_from_unrelated_directory(self):
         self.run_script()
         for app, names in install.TARGETS.items():
             skills = self.home / app / "skills"
-            self.assertEqual(sorted(p.name for p in skills.iterdir()), ["feature-team", "research-team"])
+            self.assertEqual(sorted(p.name for p in skills.iterdir()), ["feature-team", "opus-neon-team", "research-team"])
             for skill in install.SKILLS:
                 found = {p.relative_to(skills / skill).as_posix() for p in (skills / skill).rglob("*") if p.is_file()}
                 self.assertEqual(found, set(names))

@@ -1,6 +1,6 @@
 # Team skills
 
-Two personal skills that put GPT, Claude and Gemini on one team in T3 Code. Start from a **Codex**, **Claude** or **Antigravity** thread. That model leads and T3 delegates the other seats, so a full run draws on all three subscriptions.
+Three personal skills for multi-model teams in T3 Code. `research-team` and `feature-team` put GPT, Claude and Gemini on one team. Start them from a **Codex**, **Claude** or **Antigravity** thread. That model leads and T3 delegates the other seats, so a full run draws on all three subscriptions. `opus-neon-team` uses only Claude and Gemini, with Opus doing most of the work.
 
 The installer copies the skills to the folder each app reads. It runs offline with Python 3.9+ and needs no packages or administrator access.
 
@@ -14,6 +14,7 @@ The installer copies the skills to the folder each app reads. It runs offline wi
 | --- | --- | --- |
 | [`research-team`](skills/research-team/SKILL.md) | You need evidence before choosing a direction | Reviewed recommendation and optional handoff |
 | [`feature-team`](skills/feature-team/SKILL.md) | The scope is clear and implementation is authorized | Integrated change, test evidence and review findings |
+| [`opus-neon-team`](skills/opus-neon-team/SKILL.md) | You want Claude Opus to do the work without GPT | Change or answer from Opus, challenged twice by Neon |
 
 To install just these skills, follow the steps below. For a complete laptop setup, use [dotfiles](https://github.com/rbutov/dotfiles#readme). Its personal profile can run this installer for you.
 
@@ -85,6 +86,12 @@ $research-team Compare two ways to share an offline receipt. Trace the existing 
 $feature-team Add offline receipt sharing via QR code. Test a round trip without network access, malformed codes and oversized receipts. Keep changes local.
 ```
 
+**[Opus + Neon Team](skills/opus-neon-team/SKILL.md)** handles a change or a question with Opus in charge. Start it from a **Claude** thread. In other threads it stops and asks you to switch.
+
+```text
+$opus-neon-team Add CSV export with an API endpoint and a button in the UI. Test empty results, quoting and formula injection. Keep changes local.
+```
+
 ### Who does what
 
 Each seat uses the model and thinking level listed here. For Codex seats, use **High** for Astra and **Extra High** for Sol.
@@ -114,6 +121,18 @@ Each seat uses the model and thinking level listed here. For Codex seats, use **
 | Independent evidence | Neon | Neon | Astra |
 | QA | Opus | Sol | Sol |
 | Final review | Opus | Astra | Sol |
+
+| Opus + Neon seat | Claude thread |
+| --- | --- |
+| Lead and integration | Opus |
+| Discovery | Opus |
+| Failure cases | Neon |
+| Backend, logic and UI | Opus |
+| QA | Opus |
+| Final review | Neon |
+| Fix check | Opus |
+
+In `opus-neon-team`, Neon gets two tasks per run. It proposes failure cases before editing and reviews the whole diff at the end. A fresh Opus session checks any fixes. If Neon is unavailable, Opus covers its seat and reports that the cross-family check did not happen. The rest of this section describes the two larger teams.
 
 The lead's plan does the most work. A Codex thread keeps the lead, discovery and backend on GPT. A Claude thread keeps discovery and all code on Claude. Extra investigation, fixes and reruns also go to the lead's provider. An Antigravity thread splits the heavy work between GPT and Claude to protect the smaller Google plan.
 
@@ -145,6 +164,6 @@ Replacement moves each changed skill's **whole previous folder** into a printed 
 ## Maintain the setup
 
 - Add a skill with the same two files under `skills/<name>/` and register its name in `SKILLS` in [install.py](install.py). Update the expected list in the tests.
-- Change a model or seat in both skills, this README and the tests. The tests reject a skill whose reviewer shares the author's model family or whose routing differs from the other skill.
+- Change a model or seat in every skill that uses it, this README and the tests. The tests reject a skill whose reviewer shares the author's model family or whose routing differs from the other skill. `opus-neon-team` has its own seats and must use the same Opus and Neon targets.
 - Keep account settings, credentials and machine-specific paths outside the repository.
 - Run `python3 -m unittest discover -s tests -v` to exercise installation and recovery in disposable homes. Use `python3 install.py --home "./test home" --dry-run` to preview another destination.

@@ -12,6 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import install
 
 
+# These two put all three providers on one team and share their routing text.
+TEAMS = ("feature-team", "research-team")
 FAMILY = {"Astra": "GPT", "Sol": "GPT", "Opus": "Claude", "Neon": "Gemini"}
 
 
@@ -45,7 +47,7 @@ class CatalogTests(unittest.TestCase):
             "claude-opus-5-6": ("Claude Opus 5.6", "High", "claudeAgent", {"effort": "high"}),
             "gemini-4-neon": ("Gemini 4 Neon", "Extra High", "antigravity", {"thought_level": "xhigh"}),
         }
-        for skill in ("research-team", "feature-team"):
+        for skill in TEAMS:
             with self.subTest(skill=skill):
                 text = skill_text(skill)
                 routes = {}
@@ -95,7 +97,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_readme_shows_the_same_seats(self):
         rows = (install.SOURCE.parent / "README.md").read_text(encoding="utf-8").splitlines()
-        for skill in install.SKILLS:
+        for skill in TEAMS:
             table = seats(skill)
             for seat in next(iter(table.values())):
                 self.assertIn("| " + " | ".join([seat, *(cast[seat] for cast in table.values())]) + " |", rows)
@@ -104,7 +106,7 @@ class CatalogTests(unittest.TestCase):
         readme = (install.SOURCE.parent / "README.md").read_text(encoding="utf-8")
         table = re.search(r"^\| Name \| Model \|.*?(?=\n\n)", readme, re.M | re.S).group()
         self.assertEqual(table.splitlines()[0], "| Name | Model | Thinking level | Model ID |")
-        for skill in install.SKILLS:
+        for skill in TEAMS:
             models = re.findall(r"^\| ([^|]+) \| ([^|]+) \| `[^`]+` \| (`[^`]+`) \| `\{", skill_text(skill), re.M)
             expected = [f"| {next(n for n in FAMILY if n in model)} | {model} | {effort} | {model_id} |"
                         for model, effort, model_id in models]
@@ -113,6 +115,25 @@ class CatalogTests(unittest.TestCase):
             for model, effort, _ in models:
                 if any(lead in model for lead in leads):
                     self.assertIn(f"| **{model} · {effort}** |", readme)
+
+    def test_opus_neon_team_keeps_work_on_opus(self):
+        text = skill_text("opus-neon-team")
+        table = re.search(r"^\| Seat \|.*?(?=\n\n)", text, re.M | re.S).group()
+        rows = [[cell.strip() for cell in row.strip("|").split("|")] for row in table.splitlines()[2:]]
+        cast = {row[0]: row[1] for row in rows}
+        self.assertEqual({seat for seat, model in cast.items() if model == "Neon"}, {"Failure cases", "Final review"})
+        self.assertEqual(set(cast.values()), {"Opus", "Neon"})
+        self.assertNotIn("gpt-", text)
+
+        # Both models use the same targets as the three-provider teams.
+        def targets(name):
+            return {row for row in skill_text(name).splitlines() if row.startswith("|") and "`{" in row}
+        shared = {row for row in targets("feature-team") if "`codex`" not in row}
+        self.assertEqual(targets("opus-neon-team"), shared)
+
+        readme = (install.SOURCE.parent / "README.md").read_text(encoding="utf-8").splitlines()
+        for seat, model in cast.items():
+            self.assertIn(f"| {seat} | {model} |", readme)
 
     def test_shared_routing_stays_identical(self):
         def routing(name):
