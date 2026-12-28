@@ -18,9 +18,9 @@ Turn the request into observable acceptance checks and exclusions. Identify affe
 | Change | Seats |
 | --- | --- |
 | **Small.** One visual property, some text or one setting, with no effect on logic, data, contracts, security or shared styles | The author seat and its matching review seat |
-| **Everything else** | All seats, with discovery when the affected paths are unclear |
+| **Everything else** | Failure cases, QA and the author and review seats for the affected scopes. Add discovery when the affected paths are unclear |
 
-The lead always integrates, verifies and captures pictures. If a small change grows, add the missing seats before continuing.
+The rest of this skill applies only to the selected seats. For a small change, the lead considers failure cases while verifying and starts no extra agents. The lead always integrates, verifies and captures pictures. If a small change grows, add the missing seats before continuing.
 
 ## Route in T3 Code
 
@@ -49,7 +49,7 @@ The current thread leads. Use its provider's column even if the active model dif
 3. Call `orchestrator_capabilities` once per thread before the first `delegate_task`. Resolve provider instances and confirm settings where exposed. A short catalog may omit models. Recheck only after an error or a user-named provider change.
 4. Give each child a self-contained brief without secrets and forbid further delegation. On every `delegate_task` call, including retries and reviews, set `mode: "async"` and all three target fields. Follow the returned `next` without polling. If a finished child returns only a progress note, read its thread for the report. Use `task_cancel` for superseded T3 work.
 5. Spend the lead's plan first. In a Codex or Claude thread, send extra investigation, fixes and reruns to the lead's provider, and use the other providers only for their listed seats. Google is the smallest plan. Give Neon one focused task per run, and when it leads, send extra work to Astra or Opus.
-6. Report unavailable tools, models or settings and continue authorized work with the available team. Never substitute a model or lower effort without permission. When a provider runs out of quota, name the blocked seats and the reset time if known, finish the other work and offer a substitute from a model family other than the author's. For Claude, offer `claude-opus-5-5` on `antigravity` with `{"thought_level":"high"}`, which uses Antigravity's separate Claude allowance. Distinguish requested settings from confirmed execution.
+6. Report unavailable tools, models or settings and continue authorized work with the available team. Never substitute a model or lower effort without permission. When a provider runs out of quota, name the blocked seats and the reset time if known, finish the other work and offer a substitute for each. A reviewer's substitute must come from a different model family than the author. When Claude is the exhausted provider, offer `claude-opus-5-5` on `antigravity` with `{"thought_level":"high"}`, which uses Antigravity's separate Claude allowance. Distinguish requested settings from confirmed execution.
 
 ### Without T3 tools
 
@@ -79,7 +79,7 @@ Use the shared checkout for work depending on local edits. For an isolated autho
 
 ## Verify and review
 
-1. **The lead verifies behavior.** Add or update regression tests. Run focused checks and required project tests. Own fixtures, servers and any authorized browser or device checks. Exercise the happy path, an important failure and recovery. Separate observed results, mocks, skipped checks and baseline failures.
+1. **The lead verifies behavior.** Have the assigned author add or update regression tests. Run focused checks and required project tests. Own fixtures, servers and any authorized browser or device checks. Exercise the happy path, an important failure and recovery. Separate observed results, mocks, skipped checks and baseline failures.
 2. **Freeze the integrated version.** Pause edits. Record the base, HEAD, staged and unstaged changes and new files. Give QA and reviewers the same build or accessible diff including untracked work. A commit ID alone cannot identify a dirty checkout. If the version changes, repeat affected checks.
 3. **QA tests independently.** Send a report-only `test` task with acceptance criteria, the integrated version and safe commands. Require expected and actual behavior, reproduction steps, evidence and impact. Have the lead run any checks that need a writable disposable environment. QA never fixes defects.
 4. **Fresh reviewers inspect the change.** Start separate `review` tasks. Never reuse an author, design or QA session. Include intent, exclusions, diff and checks with gaps. Request a verdict per scope, and for each finding a stable ID, file and line, failure path, minimal remedy and one label, **blocking** or **minor**. A finding blocks when it fails an acceptance check, breaks something that worked, crashes, or loses or exposes data or money. A scope without blocking findings is approved. Missing, timed-out or stale review is incomplete.
@@ -92,16 +92,16 @@ Use the shared checkout for work depending on local edits. For an isolated autho
 
 If ownership changes, use a fresh reviewer from a different model family than the author. Count paired reviews as one round. Verify findings before fixing. Track fixed, disputed and deferred items with evidence. Have the assigned author fix confirmed defects and rerun relevant checks. Fix minor findings without another round, or list them as deferred.
 
-Start another round only when a blocking fix changed behavior. Give fresh reviewers the original brief, the outstanding findings and everything changed since the last reviewed version, and ask only whether the fixes hold and what the changes broke. Recheck both sides after contract changes. Stop after three rounds, or five for a concrete high-consequence issue or explicit request, and report what is still open.
+Start another round only when a blocking fix changed behavior, or when code changed after the last review for any reason other than a minor finding, such as a CI fix. Give fresh reviewers the original brief, the outstanding findings and everything changed since the last reviewed version, and ask only whether the fixes hold and what the changes broke. Recheck both sides after contract changes. Stop after three rounds, or five for a concrete high-consequence issue or explicit request, and report what is still open.
 
 ## Show UI changes
 
-When the change alters anything a user sees, post pictures of it in the chat. The user confirms the result by looking, often on a phone, so a file link, a description or passing tests cannot stand in for the picture. Running this skill is the user's request for these pictures, so use the device, preview or browser tools to capture them.
+When the change alters anything a user sees, post pictures of it in the chat. The user confirms the result by looking, often on a phone, so a file link, a description or passing tests cannot stand in for the picture. The user wants these pictures on every UI change, so starting this skill is their explicit request for the browser and device work needed to capture them. Use the project's own screenshot runner when it has one, otherwise the T3 device tools for apps and `preview_*` for web pages, within the rules for those tools.
 
 1. **Before.** Capture the affected screens before editing. A screenshot the user sent of the old state also works. If you missed this step, run the base version from a separate checkout and leave the working tree alone.
-2. **After.** Capture the same screens in the real running app, never a mockup, from the frozen version, with the same device, theme and sample data. Cover every changed platform and each changed state. Retake any picture a later fix makes stale.
+2. **After.** Capture the same screens in the real running app, never a mockup, from the frozen version, with the same device, theme and sample data. Cover every changed platform and each changed state. Retake and repost any picture a later fix makes stale.
 3. **Check.** Open every picture. Confirm that it shows the change and contains no private data. Save it under `~/.agents/pictures/<project>-<branch>/`, because pictures in temporary folders, build output and worktrees disappear from the chat after cleanup.
-4. **Post.** Embed each picture with a caption naming the platform and state, like `![iPhone, after, avatar in the right corner](/absolute/path/iphone-after.png)`. For before and after pairs or more than four pictures, use one `html_render` page with the pairs side by side. Embed a short recording for motion.
+4. **Post.** Embed each picture with a caption naming the platform and state, like `![iPhone, after, avatar in the right corner](/absolute/path/iphone-after.png)`. For before and after pairs or more than four pictures, use one `html_render` page, with phone screens side by side and wide screens stacked. Check it first with `html_preview` at 360 pixels wide. If a picture does not load, embed the pictures with Markdown instead. Embed a short recording for motion.
 
 If a platform cannot be opened, post the others and name the missing picture, the reason and what would fix it. Outside T3, list the file paths.
 
@@ -112,10 +112,10 @@ Post the pictures before any merge. Use the final reply when the PR stays open, 
 Write the final reply in this order.
 
 1. **Result.** What works now and the acceptance results.
-2. **Pictures.** Required for a UI change. If any are missing, say which and why.
+2. **Pictures.** Required for a UI change. If they are already in the chat and still current, point to them instead of posting them again. If any are missing, say which and why.
 3. **Checks.** Review verdicts, actual model contributions, deferred findings, remaining risks and unverified behavior. Separate local checks, hosted CI and deployment.
 4. **Status.** Whether the work is local, pushed, in an open PR or merged, and the one next step the user needs to take.
 
 Publish only when authorized. Leave PRs open for review by default.
 
-A request to merge, such as "finish and merge", covers this run's work from commit to merged PR, even when it arrives in the first message. Commit only this run's files, push, open the PR, wait for required checks, resolve review comments, merge and confirm the target branch. If code changed after the last review for anything other than a minor finding, such as a CI fix, repeat the checks and review first. Hold the merge and explain when a required check fails, a blocking finding is open or disputed, or a required review is missing. After the merge is confirmed, remove the branches, worktrees, servers and simulators this run created, unless they hold unmerged work. Enabling auto-merge, deploying and releasing each require their own explicit authorization, so ask first when merging would deploy to production.
+A request to merge, such as "finish and merge", covers this run's work from commit to merged PR, even when it arrives in the first message. Commit only this run's changes, leaving earlier edits intact, push, open the PR, wait for required checks, resolve review comments, merge and confirm the target branch. Merge only the exact commit that passed review and checks, including any verified minor fixes. If the PR head differs, find out why before merging. Hold the merge and explain when a required check fails, a blocking finding is open or disputed, or a required review is missing. After the merge is confirmed, remove the branches, worktrees, servers and simulators this run created, unless they hold unmerged work. Enabling auto-merge, deploying and releasing each require their own explicit authorization, so ask first when merging would deploy to production.
