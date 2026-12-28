@@ -82,6 +82,11 @@ $research-team Compare two ways to share an offline receipt. Trace the existing 
 
 **[Feature Team](skills/feature-team/SKILL.md)** turns failure cases into regression tests, verifies behavior and gets independent review. Include the research handoff if you start a new thread.
 
+- **UI changes come with pictures.** The lead posts before and after screenshots of every changed platform in the chat, so you can confirm the result from your phone. It says which picture is missing and why if an app cannot be opened. Pictures are saved in `~/.agents/pictures/`, which you can clear at any time.
+- **Small changes use a small team.** One visual property, some text or one setting gets an author and one fresh reviewer.
+- **"Finish and merge" covers everything up to the merged PR**, even in your first message. Deploying and releasing always need a separate request.
+- **Only blocking findings start another review round.** Minor ones are fixed or listed.
+
 ```text
 $feature-team Add offline receipt sharing via QR code. Test a round trip without network access, malformed codes and oversized receipts. Keep changes local.
 ```
