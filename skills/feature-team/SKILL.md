@@ -96,14 +96,14 @@ Start another round only when a blocking fix changed behavior, or when code chan
 
 ## Show UI changes
 
-When the change alters anything a user sees, post pictures of it in the chat. The user confirms the result by looking, often on a phone, so a file link, a description or passing tests cannot stand in for the picture. The user wants these pictures on every UI change, so starting this skill is their explicit request for the browser and device work needed to capture them. Use the project's own screenshot runner when it has one, otherwise the T3 device tools for apps and `preview_*` for web pages, within the rules for those tools.
+When the change alters anything a user sees, post pictures of it in the chat. The user confirms the result by looking, often on a phone, so a file link, a description or passing tests cannot stand in for the picture. The pictures are part of every UI request made with this skill. Capture apps with the T3 device tools. Capture web pages with the project's own browser or screenshot runner, or with `preview_*` when it has none. Follow each tool's rules. If one still needs the user's permission, ask before merging instead of skipping the picture.
 
 1. **Before.** Capture the affected screens before editing. A screenshot the user sent of the old state also works. If you missed this step, run the base version from a separate checkout and leave the working tree alone.
 2. **After.** Capture the same screens in the real running app, never a mockup, from the frozen version, with the same device, theme and sample data. Cover every changed platform and each changed state. Retake and repost any picture a later fix makes stale.
 3. **Check.** Open every picture. Confirm that it shows the change and contains no private data. Save it under `~/.agents/pictures/<project>-<branch>/`, because pictures in temporary folders, build output and worktrees disappear from the chat after cleanup.
 4. **Post.** Embed each picture with a caption naming the platform and state, like `![iPhone, after, avatar in the right corner](/absolute/path/iphone-after.png)`. For before and after pairs or more than four pictures, use one `html_render` page, with phone screens side by side and wide screens stacked. Check it first with `html_preview` at 360 pixels wide. If a picture does not load, embed the pictures with Markdown instead. Embed a short recording for motion.
 
-If a platform cannot be opened, post the others and name the missing picture, the reason and what would fix it. Outside T3, list the file paths.
+If a platform cannot be opened, post the others and name the missing picture, the reason and what would fix it. This alone does not hold an authorized merge, but report it before merging. Outside T3, list the file paths.
 
 Post the pictures before any merge. Use the final reply when the PR stays open, and `send_to_user` or `html_render` when the run continues to a merge the user already authorized.
 
