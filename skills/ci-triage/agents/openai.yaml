@@ -1,0 +1,4 @@
+interface:
+  display_name: "CI Triage"
+  short_description: "Separate queue delays, build failures and test timeouts"
+  default_prompt: "Use $ci-triage to diagnose this PR run and recommend the smallest verified next step."

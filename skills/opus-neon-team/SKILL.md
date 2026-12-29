@@ -9,7 +9,7 @@ Opus leads, investigates, writes all the code and tests it. Neon gets two focuse
 
 ## Route in T3 Code
 
-Lead from a Claude thread. In a Codex or Antigravity thread, stop and ask the user to start this skill in a Claude thread, since the current turn cannot switch itself.
+Lead from a Claude thread. Use only delegation routes authorized by the host. In a Codex or Antigravity thread, stop and ask the user to start this skill in a Claude thread, since the current turn cannot switch itself.
 
 | Seat | Model | How it runs | Tasks |
 | --- | --- | --- | --- |
@@ -33,11 +33,11 @@ Lead from a Claude thread. In a Codex or Antigravity thread, stop and ask the us
 
 > Report only. No edits, fixes, changes to settings, data or Git state, publishing, messaging or delegation. Run only authorized non-mutating checks. Describe any check that requires writes and mark it unrun.
 
-Honor the user's choice of models, effort and team size. Never add another model or lower effort without permission.
+Honor the user's choice of models, effort and team size. Keep the team within Opus and Neon. Do not substitute another model or lower effort without permission.
 
 ### Without T3 tools
 
-Run Neon from the terminal in a report-only mode. Save the brief, including the diff, to a temporary file outside the project.
+Run Neon from the terminal in a report-only mode. Prepare a private temporary brief outside the project. Include the relevant sanitized diff or evidence. Exclude secrets and private data from command arguments.
 
 ```sh
 agy --model gemini-4-neon-xhigh --mode plan --sandbox -p "$(cat "$BRIEF")" < /dev/null
@@ -49,8 +49,8 @@ Start the brief with "This is a question, not a change request. Answer in your r
 
 1. **Scope.** Read the project instructions. Record the base and separate pre-existing edits from yours. Turn the request into observable acceptance checks and exclusions.
 2. **Failure cases.** Ask Neon for the most consequential ways the change could fail, with concrete inputs, expected behavior and the existing test or missing coverage for each. Verify each case and turn the valid ones into regression tests.
-3. **Build.** Implement the change and run focused checks and required project tests. Exercise the happy path, an important failure and recovery.
-4. **QA.** Freeze the integrated version, including untracked files. Give a fresh Opus agent the acceptance checks and safe commands. Require expected and actual behavior, reproduction steps and impact. Fix confirmed defects before the final review.
+3. **Build.** Implement the change and run focused checks and required project tests. Exercise the happy path, an important failure and recovery. Keep expensive builds and device sessions under one owner. For UI changes, capture matching before and after views from the running product with safe fixtures, inspect them and show the result in chat.
+4. **QA.** Freeze the integrated version, including untracked files. Give a fresh Opus agent the acceptance checks and safe commands. Require expected and actual behavior, reproduction steps and impact. Share build evidence from the exact revision. QA should probe a distinct risk before repeating an expensive run. Fix confirmed defects before the final review.
 5. **Final review.** Send Neon the whole diff in one brief, backend and UI together, with intent, exclusions, checks run and known gaps. Request a verdict with severity, file and line, failure path and minimal remedy for each finding.
 6. **Fix check.** Verify each finding, fix the confirmed ones and rerun the checks. Give a fresh Opus agent the findings and the fix diff to confirm each is resolved and nothing regressed. Stop after three rounds and report what remains.
 
@@ -60,9 +60,9 @@ For research, a diagnosis or a comparison, stay read-only. Neon's first task che
 
 ## When a model is unavailable
 
-- **Neon is missing, out of quota or returns nothing.** Give its remaining task to a fresh Opus agent. Report that seat as same-family review and state that the cross-family check did not happen.
+- **Neon is missing, out of quota or returns nothing.** Give its remaining task to a fresh Opus agent unless the user requires cross-family coverage. In that case, flag the missing review and continue other permitted work. Report that seat as same-family review and state that the cross-family check did not happen.
 - **Opus is out of quota.** Offer `claude-opus-5-5` on `antigravity` with `{"thought_level":"high"}`, which uses Antigravity's separate Claude allowance. Wait for permission. Antigravity does not offer Opus 5.6.
 
 ## Report
 
-State what works, acceptance results, which model did what, review verdicts, remaining risks and unverified behavior. Publish, merge or deploy only when the user authorized that action.
+State what works, acceptance results, which model did what, review verdicts, remaining risks and unverified behavior. Distinguish local verification, hosted checks, merge and production. Leave service quotas and spending limits unchanged. Publish, merge or deploy only when the user authorized that action.

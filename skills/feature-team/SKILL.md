@@ -13,6 +13,8 @@ Read the project instructions. Verify any research handoff against the current c
 
 Turn the request into observable acceptance checks and exclusions. Identify affected callers, clients, data boundaries and failure paths. Find the affected screen on every platform by feature, not file name, and change them all unless the user limits the scope. A platform mentioned only as the place a problem was seen is not a limit. Resolve routine details from the code. Ask only about consequential choices the available evidence cannot settle.
 
+For a broad polish request, identify the user journey and rank concrete defects by impact. Check the existing design language before changing shared UI. Agree on observable before and after states in the brief. Use the same evidence for implementation, QA and the final comparison. Keep unrelated redesigns out of a maintenance fix.
+
 ### Size the team
 
 | Change | Seats |
@@ -20,11 +22,11 @@ Turn the request into observable acceptance checks and exclusions. Identify affe
 | **Small.** One visual property, some text or one setting, with no effect on logic, data, contracts, security or shared styles | The author seat and its matching review seat |
 | **Everything else** | Failure cases, QA and the author and review seats for the affected scopes. Add discovery when the affected paths are unclear |
 
-The rest of this skill applies only to the selected seats. For a small change, the lead considers failure cases while verifying and starts no extra agents. The lead always integrates, verifies and captures pictures. If a small change grows, add the missing seats before continuing.
+The rest of this skill applies only to the selected seats. For a small change, the lead considers failure cases while verifying and starts no extra agents. The lead always integrates and verifies. Capture pictures for visible changes. If a small change grows, add the missing seats before continuing.
 
 ## Route in T3 Code
 
-The current thread leads. Use its provider's column even if the active model differs from the listed lead. The lead handles the first row and any seat marked "as lead". Start a separate child for each remaining seat, even on the same model. Honor the user's choice of providers, models, effort and team size.
+The current thread leads. Use its provider's column even if the active model differs from the listed lead. The lead handles the first row and any seat marked "as lead". Start a separate child for each remaining seat, even on the same model. Honor the user's choice of providers, models, effort and team size. Use these roles within the active host's delegation permissions. If a seat cannot run, do the permitted work directly and mark independent coverage missing.
 
 | Seat | Codex thread | Claude thread | Antigravity thread |
 | --- | --- | --- | --- |
@@ -47,13 +49,13 @@ The current thread leads. Use its provider's column even if the active model dif
 1. Verify the lead and effort from runtime information or read-only `t3_thread_configure({})`. Report any mismatch or unknown effort. If the lead violates a provider restriction, stop and explain how to restart. The current turn cannot switch itself.
 2. Send every seat on another provider through `delegate_task`. For a seat on the lead's own provider, start a native agent when the host can set that model and effort, otherwise use `delegate_task`. Request both explicitly on either route.
 3. Call `orchestrator_capabilities` once per thread before the first `delegate_task`. Resolve provider instances and confirm settings where exposed. A short catalog may omit models. Recheck only after an error or a user-named provider change.
-4. Give each child a self-contained brief without secrets and forbid further delegation. On every `delegate_task` call, including retries and reviews, set `mode: "async"` and all three target fields. Follow the returned `next` without polling. If a finished child returns only a progress note, read its thread for the report. Use `task_cancel` for superseded T3 work.
+4. Give each child one decision or deliverable, the revision and a small evidence packet without secrets. Forbid further delegation. Reuse verified facts across tasks while keeping independent judgments separate. On every `delegate_task` call, including retries and reviews, set `mode: "async"` and all three target fields. Follow the returned `next` without polling. If a finished child returns only a progress note, read its thread for the report. Use `task_cancel` for superseded T3 work.
 5. Spend the lead's plan first. In a Codex or Claude thread, send extra investigation, fixes and reruns to the lead's provider, and use the other providers only for their listed seats. Google is the smallest plan. Give Neon one focused task per run, and when it leads, send extra work to Astra or Opus.
 6. Report unavailable tools, models or settings and continue authorized work with the available team. Never substitute a model or lower effort without permission. When a provider runs out of quota, name the blocked seats and the reset time if known, finish the other work and offer a substitute for each. A reviewer's substitute must come from a different model family than the author. When Claude is the exhausted provider, offer `claude-opus-5-5` on `antigravity` with `{"thought_level":"high"}`, which uses Antigravity's separate Claude allowance. Distinguish requested settings from confirmed execution.
 
 ### Without T3 tools
 
-In a plain terminal session, the lead does all the writing and runs the other seats as report-only commands. Give review seats to a model family other than the lead's. Save each brief to a temporary file outside the project and include the diff. Those briefs are the only files a read-only run may write. Run only the command for the assigned seat, in the background when supported.
+In a plain terminal session, the lead does all the writing and runs the other seats as report-only commands. Give review seats to a model family other than the lead's. Save each brief to a private temporary file outside the project. Include only the relevant sanitized diff or evidence. Never put credentials, private URLs or sensitive records in a command argument. Those briefs are the only files a read-only run may write. Run only the command for the assigned seat, in the background when supported.
 
 ```sh
 codex exec -m gpt-6.3-astra -c 'model_reasoning_effort="high"' -s read-only --ephemeral - < "$BRIEF"
@@ -62,7 +64,7 @@ agy --model gemini-4-neon-xhigh --mode plan --sandbox -p "$(cat "$BRIEF")" < /de
 claude -p --model claude-opus-5-6 --effort high --tools "Read,Grep,Glob" --strict-mcp-config < "$BRIEF"
 ```
 
-Start Neon's brief with "This is a question, not a change request. Answer in your reply only, using file viewing and search tools." Neon exits 0 with no answer when it requests a shell command, so treat empty output as a missing report. Never add permission allow rules or skip permissions to work around it.
+Start Neon's brief with "This is a question, not a change request. Answer in your reply only, using file viewing and search tools." Neon can exit 0 with no answer when it requests a shell command. Treat empty output as a missing report. Never add permission allow rules or skip permissions to work around it.
 
 ## Assign the work
 
@@ -76,6 +78,12 @@ Include intent, acceptance checks, base and checkout, assigned paths, project ru
 - **UI.** Use `implementation` for agreed UI paths and relevant tests. Cover loading, empty, error, accessibility and recovery states where applicable. Surface contract issues to the lead before editing shared files.
 
 Use the shared checkout for work depending on local edits. For an isolated author, request `isolation: "worktree"` through T3. The worktree starts from the parent commit and omits uncommitted changes. Inspect and integrate the returned patch or authorized commit before verification.
+
+## Coordinate expensive work
+
+The lead owns shared simulators, servers and build slots. Before starting an expensive check, look for a matching run on the same revision, inputs, environment and test selection. Share its result with QA and reviewers. Give independent checks different failure cases. Keep unrelated running tasks and their devices intact.
+
+When a PR is authorized, group related fixes into a coherent push after focused checks. Respect the project's draft and required-check rules. If CI stops, identify the first failed prerequisite and distinguish runner wait, local resource wait and test runtime. Verify the remaining time before retrying. Report quota or billing blocks without changing limits.
 
 ## Verify and review
 
@@ -114,8 +122,8 @@ Write the final reply in this order.
 1. **Result.** What works now and the acceptance results.
 2. **Pictures.** Required for a UI change. If they are already in the chat and still current, point to them instead of posting them again. If any are missing, say which and why.
 3. **Checks.** Review verdicts, actual model contributions, deferred findings, remaining risks and unverified behavior. Separate local checks, hosted CI and deployment.
-4. **Status.** Whether the work is local, pushed, in an open PR or merged, and the one next step the user needs to take.
+4. **Status.** Whether the work is local, pushed, in an open PR or merged, and any action that actually requires the user.
 
 Publish only when authorized. Leave PRs open for review by default.
 
-A request to merge, such as "finish and merge", covers this run's work from commit to merged PR, even when it arrives in the first message. Commit only this run's changes, leaving earlier edits intact, push, open the PR, wait for required checks, resolve review comments, merge and confirm the target branch. Merge only the exact commit that passed review and checks, including any verified minor fixes. If the PR head differs, find out why before merging. Hold the merge and explain when a required check fails, a blocking finding is open or disputed, or a required review is missing. After the merge is confirmed, remove the branches, worktrees, servers and simulators this run created, unless they hold unmerged work. Enabling auto-merge, deploying and releasing each require their own explicit authorization, so ask first when merging would deploy to production.
+A request to merge, such as "finish and merge", covers this run's work from commit to merged PR, even when it arrives in the first message. Commit only this run's changes, leaving earlier edits intact, push, open the PR, wait for required checks, resolve review comments, merge and confirm the target branch. Merge only the exact commit that passed review and checks, including any verified minor fixes. If the PR head differs, find out why before merging. Hold the merge and explain when a required check fails, a blocking finding is open or disputed, or a required review is missing. After merge, clean up only disposable resources owned by this run. Preserve shared devices, active processes, local files including ignored data, and worktrees or branches with other work. Enabling auto-merge, deploying and releasing each require their own explicit authorization, so ask first when merging would deploy to production.

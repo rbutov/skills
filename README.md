@@ -1,6 +1,6 @@
-# Team skills
+# Development skills
 
-Three personal skills for multi-model teams in T3 Code. `research-team` and `feature-team` put GPT, Claude and Gemini on one team. Start them from a **Codex**, **Claude** or **Antigravity** thread. That model leads and T3 delegates the other seats, so a full run draws on all three subscriptions. `opus-neon-team` uses only Claude and Gemini, with Opus doing most of the work.
+Five individual workflows and three multi-model teams for T3 Code. Use a workflow directly for a focused task. When you want several models, choose a team and give its lead the relevant workflow. `research-team` and `feature-team` put GPT, Claude and Gemini on one team. Start them from a **Codex**, **Claude** or **Antigravity** thread. That model leads and T3 delegates the other seats, so a full run draws on all three subscriptions. `opus-neon-team` uses only Claude and Gemini, with Opus doing most of the work.
 
 The installer copies the skills to the folder each app reads. It runs offline with Python 3.9+ and needs no packages or administrator access.
 
@@ -12,6 +12,11 @@ The installer copies the skills to the folder each app reads. It runs offline wi
 
 | Skill | Use it when | Result |
 | --- | --- | --- |
+| [`project-kickoff`](skills/project-kickoff/SKILL.md) | Start a new product | First user journey and a reproducible check |
+| [`ui-polish`](skills/ui-polish/SKILL.md) | Refine an existing screen | Matched captures and interaction checks |
+| [`maintenance-fix`](skills/maintenance-fix/SKILL.md) | Resolve a shipped regression | Focused fix with compatibility evidence |
+| [`ci-triage`](skills/ci-triage/SKILL.md) | Investigate failed or slow checks | Timeline, likely cause and next experiment |
+| [`release-readiness`](skills/release-readiness/SKILL.md) | Assess a build or store draft | Decision per destination and remaining blockers |
 | [`research-team`](skills/research-team/SKILL.md) | You need evidence before choosing a direction | Reviewed recommendation and optional handoff |
 | [`feature-team`](skills/feature-team/SKILL.md) | The scope is clear and implementation is authorized | Integrated change, test evidence and review findings |
 | [`opus-neon-team`](skills/opus-neon-team/SKILL.md) | You want Claude Opus to do the work without GPT | Change or answer from Opus, challenged twice by Neon |
@@ -61,6 +66,24 @@ The installer lists each skill folder as `Up to date`, `Missing` or `Different`.
 | `install.py --replace` | Backs up copies that differ, then installs this version. See [Update or recover](#update-or-recover) |
 
 If an install fails or you press Ctrl-C while folders are being swapped, the installer tries to put the previous copies back. It names any folder it could not restore, and that copy stays in the backup.
+
+## Choose a workflow
+
+Try one request at a time. Each of these works with a single agent. The lead can also use a workflow inside a team without duplicating builds or launching another team.
+
+```text
+$project-kickoff Build the first offline flow for a new app. Save an item, restart and reopen it. Keep everything local.
+$ui-polish Check this screen at large text sizes and fix clipping. Show the same screen before and after.
+$maintenance-fix Reproduce this upgrade regression using a saved fixture. Verify that a fresh install still works.
+$ci-triage Compare the last two runs of this PR. Separate time waiting for a runner from time waiting inside the build.
+$release-readiness Check the exact builds selected for internal testing on both platforms. Leave the drafts unchanged.
+```
+
+CI triage includes an optional offline [timing helper](skills/ci-triage/scripts/job_times.py). Feed it the GitHub Actions jobs response from one attempt. For a final check, pass every prerequisite by its exact job name. The result reports seconds, and missing timestamps produce `null`. Run from the repository root with a local export.
+
+```sh
+python3 skills/ci-triage/scripts/job_times.py --gate "PR checks" --needs "build" --needs "test" < jobs.json
+```
 
 ## Start a team
 
@@ -164,11 +187,11 @@ python3 install.py --replace
 python3 install.py --check
 ```
 
-Replacement moves each changed skill's **whole previous folder** into a printed `skill-backups/<timestamp>-<id>/` directory beside that app's `skills/` folder. Only `SKILL.md` is installed, plus `agents/openai.yaml` for Codex. To restore, move the installed folder aside and copy its saved folder back into the same `skills/` folder. Leave the other folders untouched.
+Replacement moves each changed skill's **whole previous folder** into a printed `skill-backups/<timestamp>-<id>/` directory beside that app's `skills/` folder. The installer copies `SKILL.md` for each skill, `scripts/job_times.py` for CI triage and `agents/openai.yaml` for Codex. To restore, move the installed folder aside and copy its saved folder back into the same `skills/` folder. Leave the other folders untouched.
 
 ## Maintain the setup
 
-- Add a skill with the same two files under `skills/<name>/` and register its name in `SKILLS` in [install.py](install.py). Update the expected list in the tests.
+- Add a skill with the same two files under `skills/<name>/` and register its name in `SKILLS` in [install.py](install.py). Register any required helper paths in `RESOURCES` and test the files installed for each app.
 - Change a model or seat in every skill that uses it, this README and the tests. The tests reject a skill whose reviewer shares the author's model family or whose routing differs from the other skill. `opus-neon-team` has its own seats and must use the same Opus and Neon targets.
 - Keep account settings, credentials and machine-specific paths outside the repository.
 - Run `python3 -m unittest discover -s tests -v` to exercise installation and recovery in disposable homes. Use `python3 install.py --home "./test home" --dry-run` to preview another destination.

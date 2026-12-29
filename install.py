@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the personal team skills for Codex, Claude Code and Antigravity with Python 3.9+ and no dependencies."""
+"""Install the personal development skills for Codex, Claude Code and Antigravity with Python 3.9+ and no dependencies."""
 
 import argparse
 from contextlib import ExitStack
@@ -11,7 +11,12 @@ import tempfile
 
 
 SOURCE = Path(__file__).resolve().parent / "skills"
-SKILLS = ("feature-team", "opus-neon-team", "research-team")
+SKILLS = (
+    "ci-triage", "feature-team", "maintenance-fix", "opus-neon-team",
+    "project-kickoff", "release-readiness", "research-team", "ui-polish",
+)
+# Only explicitly listed resources travel with a skill, including on replacement.
+RESOURCES = {"ci-triage": ("scripts/job_times.py",)}
 FILES = ("SKILL.md", "agents/openai.yaml")
 # Each app reads its own folder. Only Codex uses the picker metadata.
 TARGETS = {
@@ -44,7 +49,7 @@ def read_skill(root, names=FILES, *, source=False):
         path = root / name
         check_path(path.parent)
         check_path(path)
-        if not source and name == "agents/openai.yaml" and not path.exists():
+        if not source and name != "SKILL.md" and not path.exists():
             continue
         if not path.is_file():
             raise ValueError(f"Expected a regular file at {path}")
@@ -66,8 +71,9 @@ def plan_install(home):
                 check_path(path)
         for name in SKILLS:
             target = base / name
-            desired = read_skill(SOURCE / name, names, source=True)
-            existing = read_skill(target, names)
+            managed = names + RESOURCES.get(name, ())
+            desired = read_skill(SOURCE / name, managed, source=True)
+            existing = read_skill(target, managed)
             if existing == desired:
                 print(f"Up to date   {target}")
                 continue
