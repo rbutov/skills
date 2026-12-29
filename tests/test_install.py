@@ -34,19 +34,23 @@ class InstallTests(unittest.TestCase):
         return result.stdout + result.stderr
 
     def test_preview_and_check_never_write(self):
-        self.assertIn("Nothing written. 9 skill folder(s)", self.run_script("--dry-run"))
-        self.assertIn("9 skill folder(s) missing or different", self.run_script("--check", status=1))
+        count = len(install.SKILLS) * len(install.TARGETS)
+        self.assertIn(f"Nothing written. {count} skill folder(s)", self.run_script("--dry-run"))
+        self.assertIn(f"{count} skill folder(s) missing or different", self.run_script("--check", status=1))
         self.assertFalse(self.home.exists())
 
     def test_fresh_install_and_rerun_from_unrelated_directory(self):
         self.run_script()
         for app, names in install.TARGETS.items():
             skills = self.home / app / "skills"
-            self.assertEqual(sorted(p.name for p in skills.iterdir()), ["feature-team", "opus-neon-team", "research-team"])
+            self.assertEqual(sorted(p.name for p in skills.iterdir()), sorted(install.SKILLS))
             for skill in install.SKILLS:
                 found = {p.relative_to(skills / skill).as_posix() for p in (skills / skill).rglob("*") if p.is_file()}
-                self.assertEqual(found, set(names))
-                for name in names:
+                expected = set(names)
+                if skill == "ci-triage":
+                    expected.add("scripts/job_times.py")
+                self.assertEqual(found, expected)
+                for name in expected:
                     self.assertEqual((skills / skill / name).read_bytes(), (install.SOURCE / skill / name).read_bytes())
         for args in (["--check"], ["--dry-run"], [], ["--replace"]):
             self.assertIn("All skill folders match", self.run_script(*args))
@@ -112,6 +116,22 @@ class InstallTests(unittest.TestCase):
             install.apply(install.plan_install(self.home))
         self.assertFalse((self.research / "private-notes").exists())
         self.run_script("--check")
+
+    def test_repair_missing_helper_and_preserve_local_edits(self):
+        self.run_script()
+        helper = self.skills / "ci-triage/scripts/job_times.py"
+        original = helper.read_bytes()
+        helper.unlink()
+        self.run_script("--check", status=1)
+        self.run_script("--replace")
+        self.assertEqual(helper.read_bytes(), original)
+        helper.write_bytes(b"local edit")
+        self.run_script(status=1)
+        self.assertEqual(helper.read_bytes(), b"local edit")
+        self.run_script("--replace")
+        self.assertEqual(helper.read_bytes(), original)
+        saved, = self.backups.glob("*/ci-triage/scripts/job_times.py")
+        self.assertEqual(saved.read_bytes(), b"local edit")
 
     def test_detect_concurrent_edits_before_replacing(self):
         self.run_script()

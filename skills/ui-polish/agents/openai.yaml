@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Polish"
+  short_description: "Refine existing screens and verify real before/after views"
+  default_prompt: "Use $ui-polish to polish this screen and show matched screenshots from the running app."

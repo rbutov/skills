@@ -1,0 +1,4 @@
+interface:
+  display_name: "Maintenance Fix"
+  short_description: "Reproduce and fix a regression in a shipped product"
+  default_prompt: "Use $maintenance-fix to reproduce this regression, fix its cause and verify the affected versions."

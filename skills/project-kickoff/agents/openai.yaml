@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Kickoff"
+  short_description: "Start a new product with one working user journey"
+  default_prompt: "Use $project-kickoff to turn this idea into a first working flow and a reproducible local check."
