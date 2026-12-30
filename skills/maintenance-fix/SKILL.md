@@ -5,6 +5,8 @@ description: Diagnose a specific regression or production bug in an existing pro
 
 # Maintenance Fix
 
+When the user requests hosted coding agents or a local versus cloud benchmark, apply the sibling [cloud-runners](../cloud-runners/SKILL.md) skill before assigning work. Offload isolated reproduction, fixes or tests. Keep production access and sensitive evidence local.
+
 Start with the affected version, user-visible symptom and last known good behavior. Distinguish the currently deployed build from the development branch. For a diagnosis-only request, report the cause, confidence and smallest confirming check without changing the project.
 
 ## Find the failing boundary

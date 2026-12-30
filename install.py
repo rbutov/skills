@@ -12,11 +12,14 @@ import tempfile
 
 SOURCE = Path(__file__).resolve().parent / "skills"
 SKILLS = (
-    "ci-triage", "feature-team", "maintenance-fix", "opus-neon-team",
+    "ci-triage", "cloud-runners", "feature-team", "maintenance-fix", "opus-neon-team",
     "project-kickoff", "release-readiness", "research-team", "ui-polish",
 )
 # Only explicitly listed resources travel with a skill, including on replacement.
-RESOURCES = {"ci-triage": ("scripts/job_times.py",)}
+RESOURCES = {
+    "ci-triage": ("scripts/job_times.py",),
+    "cloud-runners": ("scripts/compare.py",),
+}
 FILES = ("SKILL.md", "agents/openai.yaml")
 # Each app reads its own folder. Only Codex uses the picker metadata.
 TARGETS = {

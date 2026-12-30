@@ -5,6 +5,8 @@ description: Diagnose slow, queued, cancelled or failing CI runs, shared runner 
 
 # CI Triage
 
+When the user requests hosted coding agents or a local versus cloud benchmark, apply the sibling [cloud-runners](../cloud-runners/SKILL.md) skill before assigning work. Offload only analysis of sanitized evidence. Keep authenticated CI access local. A request to investigate a cloud CI runner alone does not select this mode.
+
 Identify the repository, workflow, event, exact revision and attempt. Check the required status for that revision. Read the first failing step and its upstream inputs before treating a failed aggregate as the cause. Separate a run that never started from a test failure.
 
 ## Reconstruct the timeline

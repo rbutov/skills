@@ -5,6 +5,8 @@ description: Check a candidate build for TestFlight, App Store, Google Play or a
 
 # Release Readiness
 
+When the user requests hosted coding agents or a local versus cloud benchmark, apply the sibling [cloud-runners](../cloud-runners/SKILL.md) skill before assigning work. Offload only read-only analysis of sanitized evidence. Keep signing, account access, submissions and release actions local.
+
 Establish the requested destination and action for each platform. Distinguish readiness review, build upload, draft preparation, submission, approval and public rollout. Carry forward explicit holds. A request for a draft ends at the draft, even when the next button is available.
 
 ## Trace one candidate per destination

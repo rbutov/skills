@@ -1,6 +1,6 @@
 # Development skills
 
-Five individual workflows and three multi-model teams for T3 Code. Use a workflow directly for a focused task. When you want several models, choose a team and give its lead the relevant workflow. `research-team` and `feature-team` put GPT, Claude and Gemini on one team. Start them from a **Codex**, **Claude** or **Antigravity** thread. That model leads and T3 delegates the other seats, so a full run draws on all three subscriptions. `opus-neon-team` uses only Claude and Gemini, with Opus doing most of the work.
+Five individual workflows, three multi-model teams and an optional cloud routing skill for T3 Code. Use a workflow directly for a focused task. When you want several models, choose a team and give its lead the relevant workflow. `research-team` and `feature-team` put GPT, Claude and Gemini on one team. Start them from a **Codex**, **Claude** or **Antigravity** thread. That model leads and T3 delegates the other seats, so a full run draws on all three subscriptions. `opus-neon-team` uses only Claude and Gemini, with Opus doing most of the work.
 
 The installer copies the skills to the folder each app reads. It runs offline with Python 3.9+ and needs no packages or administrator access.
 
@@ -17,6 +17,7 @@ The installer copies the skills to the folder each app reads. It runs offline wi
 | [`maintenance-fix`](skills/maintenance-fix/SKILL.md) | Resolve a shipped regression | Focused fix with compatibility evidence |
 | [`ci-triage`](skills/ci-triage/SKILL.md) | Investigate failed or slow checks | Timeline, likely cause and next experiment |
 | [`release-readiness`](skills/release-readiness/SKILL.md) | Assess a build or store draft | Decision per destination and remaining blockers |
+| [`cloud-runners`](skills/cloud-runners/SKILL.md) | You want hosted workers or a matched local comparison | Verified results, execution locations and laptop load when measured |
 | [`research-team`](skills/research-team/SKILL.md) | You need evidence before choosing a direction | Reviewed recommendation and optional handoff |
 | [`feature-team`](skills/feature-team/SKILL.md) | The scope is clear and implementation is authorized | Integrated change, test evidence and review findings |
 | [`opus-neon-team`](skills/opus-neon-team/SKILL.md) | You want Claude Opus to do the work without GPT | Change or answer from Opus, challenged twice by Neon |
@@ -83,6 +84,18 @@ CI triage includes an optional offline [timing helper](skills/ci-triage/scripts/
 
 ```sh
 python3 skills/ci-triage/scripts/job_times.py --gate "PR checks" --needs "build" --needs "test" < jobs.json
+```
+
+## Try cloud workers
+
+Use `cloud-runners` alone or with any workflow or team. Request cloud execution explicitly. The lead sends eligible work to the assigned provider’s cloud where permitted, keeps local-only work on the host and reports blocked assignments. This skill adds instructions and an offline macOS timing report. It does not configure T3 providers, start a service or change your billing settings.
+
+```text
+$cloud-runners Compare Codex Cloud and local Codex on the same synthetic Python test without a repository. Use the same model and effort. Report elapsed time, local CPU seconds and peak RSS.
+```
+
+```text
+$feature-team Use cloud runners wherever possible for independent backend tests and review. Keep device checks local. Do not push or open a PR.
 ```
 
 ## Start a team
@@ -187,7 +200,7 @@ python3 install.py --replace
 python3 install.py --check
 ```
 
-Replacement moves each changed skill's **whole previous folder** into a printed `skill-backups/<timestamp>-<id>/` directory beside that app's `skills/` folder. The installer copies `SKILL.md` for each skill, `scripts/job_times.py` for CI triage and `agents/openai.yaml` for Codex. To restore, move the installed folder aside and copy its saved folder back into the same `skills/` folder. Leave the other folders untouched.
+Replacement moves each changed skill's **whole previous folder** into a printed `skill-backups/<timestamp>-<id>/` directory beside that app's `skills/` folder. The installer copies `SKILL.md` for each skill, `scripts/job_times.py` for CI triage, `scripts/compare.py` for cloud runners and `agents/openai.yaml` for Codex. To restore, move the installed folder aside and copy its saved folder back into the same `skills/` folder. Leave the other folders untouched.
 
 ## Maintain the setup
 

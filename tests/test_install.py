@@ -49,6 +49,8 @@ class InstallTests(unittest.TestCase):
                 expected = set(names)
                 if skill == "ci-triage":
                     expected.add("scripts/job_times.py")
+                if skill == "cloud-runners":
+                    expected.add("scripts/compare.py")
                 self.assertEqual(found, expected)
                 for name in expected:
                     self.assertEqual((skills / skill / name).read_bytes(), (install.SOURCE / skill / name).read_bytes())

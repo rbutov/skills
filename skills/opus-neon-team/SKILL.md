@@ -5,6 +5,8 @@ description: Use when the user asks for an Opus and Neon team, a Claude plus Gem
 
 # Opus + Neon Team
 
+When the user requests hosted coding agents or a local versus cloud benchmark, apply the sibling [cloud-runners](../cloud-runners/SKILL.md) skill before assigning work. Replace only the launch method for hosted seats. Keep all role and review restrictions. Use Claude Cloud only for eligible fresh Opus seats. Keep the lead and both Neon checks on their existing routes.
+
 Opus leads, investigates, writes all the code and tests it. Neon gets two focused tasks per run, one before the work and one after it, because it brings a different model family and has the smallest plan. No GPT seats.
 
 ## Route in T3 Code
