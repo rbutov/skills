@@ -5,6 +5,8 @@ description: Use when the user asks for a feature team or multi-model delivery o
 
 # Feature Team
 
+When the user requests hosted coding agents or a local versus cloud benchmark, apply the sibling [cloud-runners](../cloud-runners/SKILL.md) skill before assigning work. Replace only the launch method for hosted seats. Keep all role and review restrictions. Give hosted authors disjoint paths. Keep device checks and integration with the lead.
+
 GPT, Claude and Gemini share the work. Any of them can lead. The lead integrates, another model designs failure cases before implementation, and a model family that did not write the code reviews it. Keep authors, QA and fresh review separate.
 
 ## Establish scope

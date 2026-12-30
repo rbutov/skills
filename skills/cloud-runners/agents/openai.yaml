@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cloud Runners"
+  short_description: "Offload eligible tasks and compare time, CPU and memory"
+  default_prompt: "Use $cloud-runners to run eligible work in the cloud and compare elapsed time and laptop load with a matched local run."

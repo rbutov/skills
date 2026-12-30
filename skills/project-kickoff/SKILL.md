@@ -5,6 +5,8 @@ description: Start a new product, app or service from an idea or an empty reposi
 
 # Project Kickoff
 
+When the user requests hosted coding agents or a local versus cloud benchmark, apply the sibling [cloud-runners](../cloud-runners/SKILL.md) skill before assigning work. Offload independent work on an approved base. Keep unpublished scaffolding local.
+
 Identify the first user, the action they need to complete and the visible result worth shipping. Decide what can wait until a second iteration. A planning request ends with a decision and acceptance checks. When implementation is requested, deliver the first usable path.
 
 ## Choose a starting point

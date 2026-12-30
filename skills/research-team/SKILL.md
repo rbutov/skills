@@ -5,6 +5,8 @@ description: Use when the user asks for a research team or multi-model evidence 
 
 # Research Team
 
+When the user requests hosted coding agents or a local versus cloud benchmark, apply the sibling [cloud-runners](../cloud-runners/SKILL.md) skill before assigning work. Replace only the launch method for hosted seats. Keep all role and review restrictions. Keep remote investigators read-only and limit them to authorized sources. Keep private or uncommitted evidence local.
+
 GPT, Claude and Gemini share the investigation. Any of them can lead. The lead owns the decision, other models gather and check the evidence, and a model family that did not draft the recommendation reviews it. Stay read-only even if the fix looks obvious.
 
 ## Frame the question
